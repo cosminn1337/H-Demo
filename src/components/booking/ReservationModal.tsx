@@ -9,6 +9,7 @@ import {
   type LocationId,
 } from "@/data/locations";
 import {
+  getHoursForDate,
   getHolidayInfoForDate,
   validateReservationInput,
 } from "@/lib/validation";
@@ -19,7 +20,7 @@ interface ReservationModalProps {
   compact?: boolean;
 }
 
-const DEFAULT_DATE = "2026-12-27";
+const DEFAULT_DATE = new Date().toISOString().slice(0, 10);
 
 export function ReservationModal({
   initialLocationId = "uranus",
@@ -48,6 +49,7 @@ export function ReservationModal({
     () => getHolidayInfoForDate(date, location),
     [date, location]
   );
+  const serviceHours = getHoursForDate(date, location) ?? location.hours;
 
   const validation = useMemo(
     () =>
@@ -56,21 +58,50 @@ export function ReservationModal({
         date,
         time,
         guests,
+        fullName,
         email,
         phone,
       }),
-    [location, date, time, guests, email, phone]
+    [location, date, time, guests, fullName, email, phone]
   );
+
+  const mailtoHref = useMemo(() => {
+    const subject = `Cerere rezervare · ${location.shortName} · ${date} ${time}`;
+    const body = [
+      `Nume: ${fullName.trim()}`,
+      `Locație: ${location.name}`,
+      `Data: ${date}`,
+      `Ora: ${time}`,
+      `Număr persoane: ${guests}`,
+      `Zonă preferată: ${activeZone}`,
+      `Telefon: ${phone.trim()}`,
+      `Email: ${email.trim()}`,
+      notes.trim() ? `Note: ${notes.trim()}` : "",
+    ].filter(Boolean).join("\n");
+    return `mailto:${location.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }, [location, date, time, fullName, guests, activeZone, phone, email, notes]);
 
   const handleLocationChange = (nextId: LocationId) => {
     const nextLoc = getLocationById(nextId);
     setLocationId(nextId);
     setSubmitted(false);
+    setAttemptedSubmit(false);
     if (!nextLoc.zones.includes(zone)) {
       setZone(nextLoc.zones[0]);
     }
-    if (time < nextLoc.hours.open) {
-      setTime(nextLoc.hours.open);
+    const nextHours = getHoursForDate(date, nextLoc) ?? nextLoc.hours;
+    if (time < nextHours.open || time > nextHours.close) {
+      setTime(nextHours.open);
+    }
+  };
+
+  const handleDateChange = (nextDate: string) => {
+    const nextHours = getHoursForDate(nextDate, location) ?? location.hours;
+    setDate(nextDate);
+    setSubmitted(false);
+    setAttemptedSubmit(false);
+    if (time < nextHours.open || time > nextHours.close) {
+      setTime(nextHours.open);
     }
   };
 
@@ -83,6 +114,7 @@ export function ReservationModal({
     }
 
     setSubmitted(true);
+    window.location.href = mailtoHref;
   };
 
   return (
@@ -148,7 +180,7 @@ export function ReservationModal({
           </p>
           <Link
             href="/evenimente"
-            className="mt-3 inline-block rounded-lg bg-amber-500 px-3.5 py-2 font-semibold text-[#12261E] hover:bg-amber-400"
+            className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-amber-500 px-4 py-2 font-semibold text-[#12261E] hover:bg-amber-400"
           >
             Mergi la Evenimente &amp; Oferte
           </Link>
@@ -162,8 +194,15 @@ export function ReservationModal({
           className="mt-5 rounded-xl border border-emerald-700/30 bg-emerald-50 p-4 text-sm text-emerald-950"
         >
           <p className="font-semibold">
-            Cererea de rezervare a fost pregătită (prototip).
+            Cererea pentru {location.shortName} este gata în aplicația ta de email.
           </p>
+          <a
+            href={mailtoHref}
+            className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-emerald-800 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-900"
+          >
+            Redeschide cererea în email
+          </a>
+          <p className="mt-2 text-[11px] text-emerald-900/75">Se va deschide aplicația de email cu detaliile completate. Rezervarea se confirmă după răspunsul locației.</p>
           <p className="mt-1 text-xs text-emerald-900/85">
             {location.name} · {date} la {time} · {guests} persoane · Zona{" "}
             {activeZone}
@@ -196,6 +235,7 @@ export function ReservationModal({
             value={locationId}
             onChange={(e) => handleLocationChange(e.target.value as LocationId)}
             className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-4 py-2.5 text-sm text-[#12261E] focus:border-amber-600 focus:outline-none"
+              required
           >
             {LOCATIONS.map((loc) => (
               <option key={loc.id} value={loc.id}>
@@ -218,9 +258,10 @@ export function ReservationModal({
               id="res-date"
               type="date"
               value={date}
+              min={DEFAULT_DATE}
+              required
               onChange={(e) => {
-                setDate(e.target.value);
-                setSubmitted(false);
+                handleDateChange(e.target.value);
               }}
               className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#12261E] focus:border-amber-600 focus:outline-none"
             />
@@ -237,6 +278,9 @@ export function ReservationModal({
               id="res-time"
               type="time"
               value={time}
+              required
+              min={serviceHours.open}
+              max={serviceHours.close === "24:00" ? "23:59" : serviceHours.close}
               onChange={(e) => {
                 setTime(e.target.value);
                 setSubmitted(false);
@@ -264,6 +308,7 @@ export function ReservationModal({
                 setSubmitted(false);
               }}
               className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#12261E] focus:border-amber-600 focus:outline-none"
+              required
             />
           </div>
         </div>
@@ -273,14 +318,18 @@ export function ReservationModal({
           <span className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/80">
             Zonă preferată
           </span>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Alege zona preferată">
             {location.zones.map((availableZone) => {
               const selected = activeZone === availableZone;
               return (
                 <button
                   key={availableZone}
                   type="button"
-                  onClick={() => setZone(availableZone)}
+                  aria-pressed={selected}
+                  onClick={() => {
+                    setZone(availableZone);
+                    setSubmitted(false);
+                  }}
                   className={`rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
                     selected
                       ? "border-[#12261E] bg-[#12261E] text-amber-300"
@@ -307,8 +356,13 @@ export function ReservationModal({
               id="res-name"
               type="text"
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              onChange={(e) => {
+                setFullName(e.target.value);
+                setSubmitted(false);
+              }}
               placeholder="ex: Andrei Popescu"
+              autoComplete="name"
+              required
               className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#12261E] focus:border-amber-600 focus:outline-none"
             />
           </div>
@@ -324,8 +378,13 @@ export function ReservationModal({
               id="res-phone"
               type="tel"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => {
+                setPhone(e.target.value);
+                setSubmitted(false);
+              }}
               placeholder="07xx xxx xxx"
+              autoComplete="tel"
+              required
               className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#12261E] focus:border-amber-600 focus:outline-none"
             />
           </div>
@@ -341,8 +400,13 @@ export function ReservationModal({
               id="res-email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setSubmitted(false);
+              }}
               placeholder="nume@exemplu.ro"
+              autoComplete="email"
+              required
               className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#12261E] focus:border-amber-600 focus:outline-none"
             />
           </div>
@@ -360,14 +424,17 @@ export function ReservationModal({
             id="res-notes"
             rows={2}
             value={notes}
-            onChange={(e) => setNotes(e.target.value)}
+            onChange={(e) => {
+              setNotes(e.target.value);
+              setSubmitted(false);
+            }}
             placeholder="ex: scaun copil, alergii, platou pregătit la sosire..."
             className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#12261E] focus:border-amber-600 focus:outline-none"
           />
         </div>
 
         {/* Erori de validare */}
-        {!validation.valid && (attemptedSubmit || validation.errors.length > 0) && (
+        {!validation.valid && attemptedSubmit && (
           <ul
             role="alert"
             className="space-y-1 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs text-red-900"
@@ -380,15 +447,26 @@ export function ReservationModal({
 
         <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-[#12261E]/65">
-            Email direct locație: {location.email}
+            Email direct locație:{" "}
+            <a href={`mailto:${location.email}`} className="font-medium text-amber-900 underline decoration-amber-500/60 underline-offset-2">
+              {location.email}
+            </a>
           </p>
-          <button
-            type="submit"
-            disabled={!validation.valid || validation.shouldRedirectToEvents}
-            className="rounded-xl bg-[#12261E] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-amber-300 hover:bg-[#1B382C] disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            Trimite rezervarea
-          </button>
+          {validation.shouldRedirectToEvents ? (
+            <Link
+              href="/evenimente"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#12261E] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-amber-300 hover:bg-[#1B382C]"
+            >
+              Vezi opțiunile pentru evenimente
+            </Link>
+          ) : (
+            <button
+              type="submit"
+              className="min-h-11 rounded-xl bg-[#12261E] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-amber-300 hover:bg-[#1B382C]"
+            >
+              Trimite cererea prin email
+            </button>
+          )}
         </div>
       </form>
     </div>
