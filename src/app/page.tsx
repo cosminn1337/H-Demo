@@ -1,69 +1,270 @@
-import Image from "next/image";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LOCATIONS } from "@/data/locations";
+import { MENU_ITEMS } from "@/data/menu";
+import { PROMOTIONS } from "@/data/promotions";
 
-export default function Home() {
+export const metadata: Metadata = {
+  title: "Hanu' Berarilor — Berării Gastronomice | București & Cluj-Napoca",
+  description:
+    "Redesign-ul prototip pentru Hanu' Berarilor: 4 case istorice, meniu interactiv cu pairing de bere, rezervări validate pe locație și oferte de evenimente.",
+};
+
+export default function HomePage() {
+  const featuredMenu = MENU_ITEMS.filter((item) => item.beerPairing).slice(0, 4);
+  const featuredPromotions = PROMOTIONS.filter(
+    (promo) => promo.status === "active" || promo.status === "seasonal"
+  ).slice(0, 3);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="space-y-24 pb-24">
+      {/* 1. Hero */}
+      <section className="relative isolate min-h-[650px] overflow-hidden bg-[#12261E] text-[#FAF7F2] sm:min-h-[730px]">
+        <div className="absolute inset-0 -z-20 bg-[url('https://hanuberarilor.ro/wp-content/uploads/2024/01/slider-homebar2.png')] bg-cover bg-center" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0B1712]/95 via-[#0B1712]/75 to-[#0B1712]/15" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0B1712]/70 via-transparent to-[#0B1712]/10" />
+        <div className="mx-auto flex min-h-[650px] max-w-7xl flex-col justify-center px-5 py-20 sm:min-h-[730px] sm:px-8 lg:px-10">
+          <div className="max-w-3xl">
+            <p className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-amber-300">
+              <span className="h-px w-9 bg-amber-400" /> Din 1914 · București & Cluj-Napoca
+            </p>
+            <h1 className="mt-7 max-w-3xl font-serif text-5xl font-medium leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+              Locul unde <em className="font-normal text-amber-300">poveștile</em> se spun la masă.
+            </h1>
+            <p className="mt-6 max-w-xl text-base leading-7 text-white/80 sm:text-lg">
+              Case cu istorie, bucate românești și bere rece la halbă. Te așteptăm să trăiești gustul ospitalității adevărate.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              <Link href="/rezervari" className="rounded-full bg-amber-500 px-7 py-4 text-sm font-bold text-[#12261E] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-amber-400">Rezervă o masă <span aria-hidden="true">↗</span></Link>
+              <Link href="/meniu" className="rounded-full border border-white/45 px-7 py-4 text-sm font-semibold text-white backdrop-blur transition hover:border-amber-300 hover:text-amber-200">Descoperă meniul</Link>
+            </div>
+          </div>
+          <div className="mt-20 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-white/20 pt-5 text-xs text-white/75 sm:mt-24">
+            <span className="font-semibold uppercase tracking-[0.16em] text-amber-200">Patru case. O poveste.</span>
+            <span>Uranus</span><span>Casa Oprea Soare</span><span>Casa Elena Lupescu</span><span>Palatul Mikes · Cluj</span>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </section>
+
+      {/* 2. Cele 4 locații */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">
+              Arhitectură &amp; atmosferă
+            </p>
+            <h2 className="mt-1 font-serif text-3xl font-semibold text-[#12261E] sm:text-4xl">
+              Patru adrese, aceeași ospitalitate
+            </h2>
+          </div>
+          <Link
+            href="/restaurante"
+            className="text-xs font-semibold uppercase tracking-wider text-amber-800 hover:underline"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            Vezi orarul de sărbători →
+          </Link>
         </div>
-      </main>
+
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {LOCATIONS.map((loc) => (
+            <article
+              key={loc.id}
+              className="flex flex-col justify-between rounded-2xl border border-[#12261E]/15 bg-white p-6 shadow-sm transition-colors hover:border-amber-500/60"
+            >
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-700">
+                  {loc.city}
+                </p>
+                <h3 className="mt-1 font-serif text-xl font-semibold text-[#12261E]">
+                  {loc.shortName}
+                </h3>
+                <p className="mt-2.5 text-xs leading-relaxed text-[#12261E]/75">
+                  {loc.tagline}
+                </p>
+                <p className="mt-4 text-xs text-[#12261E]/80">{loc.address}</p>
+                <p className="mt-1 text-xs font-medium text-[#12261E]/70">
+                  Zone: {loc.zones.join(" · ")}
+                </p>
+              </div>
+
+              <div className="mt-5 flex items-center justify-between border-t border-[#12261E]/10 pt-4 text-xs">
+                <a
+                  href={`tel:${loc.phone.replace(/\s+/g, "")}`}
+                  className="font-semibold text-amber-800 hover:underline"
+                >
+                  {loc.phone}
+                </a>
+                <Link
+                  href="/restaurante"
+                  className="font-semibold text-[#12261E] hover:text-amber-700"
+                >
+                  Detalii →
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Highlights din meniu cu pairing */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">
+              Din bucătărie &amp; din tanc
+            </p>
+            <h2 className="mt-1 font-serif text-3xl font-semibold text-[#12261E] sm:text-4xl">
+              Preparate emblematice &amp; pairing de bere
+            </h2>
+          </div>
+          <Link
+            href="/meniu"
+            className="rounded-xl bg-[#12261E] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-amber-300 hover:bg-[#1B382C]"
+          >
+            Deschide meniul complet
+          </Link>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-2">
+          {featuredMenu.map((item) => (
+            <article
+              key={item.id}
+              className="flex flex-col justify-between rounded-2xl border border-[#12261E]/15 bg-white p-6"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-700">
+                      {item.category} · {item.weight}
+                    </span>
+                    <h3 className="mt-1 font-serif text-2xl font-semibold text-[#12261E]">
+                      {item.name}
+                    </h3>
+                  </div>
+                  <span className="rounded-lg bg-[#12261E] px-3 py-1 text-sm font-semibold text-amber-300">
+                    {item.priceRon} lei
+                  </span>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-[#12261E]/80">
+                  {item.description}
+                </p>
+              </div>
+
+              {item.beerPairing && (
+                <div className="mt-4 rounded-xl border border-amber-500/25 bg-[#FAF7F2] px-4 py-2.5 text-xs text-[#12261E]">
+                  <span className="font-semibold text-amber-800">Pairing: </span>
+                  {item.beerPairing}
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. Promoții active & sezoniere */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="rounded-3xl border border-[#12261E]/15 bg-white p-7 shadow-sm sm:p-10">
+          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">
+                Oferte curente &amp; sezoniere
+              </p>
+              <h2 className="mt-1 font-serif text-3xl font-semibold text-[#12261E]">
+                Campanii valabile acum
+              </h2>
+            </div>
+            <Link
+              href="/promotii"
+              className="text-xs font-semibold uppercase tracking-wider text-amber-800 hover:underline"
+            >
+              Vezi toate promoțiile &amp; arhiva →
+            </Link>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-3">
+            {featuredPromotions.map((promo) => (
+              <article
+                key={promo.id}
+                className="flex flex-col justify-between rounded-2xl border border-[#12261E]/12 bg-[#FAF7F2] p-6"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-amber-800">
+                      {promo.badge}
+                    </span>
+                    <span className="rounded-full bg-[#12261E] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-amber-300">
+                      {promo.status === "active" ? "Activă" : "Sezonieră"}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 font-serif text-xl font-semibold text-[#12261E]">
+                    {promo.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#12261E]/80">
+                    {promo.summary}
+                  </p>
+                </div>
+
+                <div className="mt-5 flex items-center justify-between border-t border-[#12261E]/10 pt-3 text-[11px] text-[#12261E]/70">
+                  <span>{promo.cities.join(" · ")}</span>
+                  <span className="font-semibold text-amber-900">
+                    {promo.highlight ?? "Detalii la han"}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Program artistic */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-8 rounded-3xl bg-[#12261E] p-7 text-[#FAF7F2] sm:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">Seri cu muzică live</p>
+            <h2 className="mt-2 font-serif text-3xl font-semibold sm:text-4xl">La masă, cu un strop de spectacol</h2>
+            <p className="mt-3 text-sm leading-relaxed text-white/75">Pian, vioară, taraf și dansuri populare completează experiența la casele noastre. Alege seara și rezervă direct.</p>
+            <Link href="/restaurante#program-artistic" className="mt-5 inline-flex rounded-xl bg-amber-500 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#12261E] hover:bg-amber-400">Vezi programul artistic</Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              { place: "Uranus", detail: "Joi–Sâmbătă · seara", music: "Taraful Andrei Racu Band" },
+              { place: "Casa Oprea Soare", detail: "Marți, Joi–Sâmbătă", music: "Pian, vioară & dansuri populare" },
+              { place: "Casa Elena Lupescu", detail: "Miercuri–Duminică", music: "Muzică live & pian" },
+            ].map((show) => (
+              <article key={show.place} className="rounded-2xl border border-white/10 bg-white/5 p-5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-300">{show.detail}</p>
+                <h3 className="mt-2 font-serif text-xl font-semibold">{show.place}</h3>
+                <p className="mt-2 text-sm text-white/75">{show.music}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Prânz & comandă */}
+      <section className="mx-auto grid max-w-7xl gap-5 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <article className="rounded-3xl border border-[#12261E]/10 bg-white p-7 sm:p-9">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">Pauza de prânz, rezolvată</p>
+          <h2 className="mt-2 font-serif text-3xl font-semibold">Hai la o prânzeală</h2>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#12261E]/75">Meniu de prânz cu preparate tradiționale, gătite zilnic în restaurantele din București. Meniul se actualizează de două ori pe lună.</p>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+            <span className="font-serif text-2xl font-semibold text-amber-800">40,9 lei <span className="font-sans text-xs font-medium text-[#12261E]/60">/ meniu</span></span>
+            <Link href="/promotii" className="rounded-xl bg-[#12261E] px-5 py-3 text-xs font-semibold text-amber-300">Descoperă ofertele</Link>
+          </div>
+          <p className="mt-4 border-t border-[#12261E]/10 pt-4 text-xs text-[#12261E]/65">Cu OUT4FOOD, la 5 meniuri de prânz comandate primești unul gratuit în grupul City Grill.</p>
+        </article>
+        <article className="flex flex-col justify-between rounded-3xl border border-amber-600/20 bg-[#F1E8D9] p-7 sm:p-9">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-800">Acasă sau la birou</p>
+            <h2 className="mt-2 font-serif text-3xl font-semibold">Gustul Hanului, la tine</h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#12261E]/75">Comandă preparatele preferate prin platformele de livrare partenere sau alege ridicarea comenzii.</p>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href="https://glovoapp.com/" className="rounded-xl border border-[#12261E]/20 bg-white px-5 py-3 text-xs font-semibold text-[#12261E]">Comandă prin Glovo</a>
+            <a href="https://food.bolt.eu/" className="rounded-xl border border-[#12261E]/20 bg-white px-5 py-3 text-xs font-semibold text-[#12261E]">Comandă prin Bolt Food</a>
+          </div>
+        </article>
+      </section>
     </div>
   );
 }
