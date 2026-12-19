@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import type { RestaurantLocation } from "@/data/locations";
 
 interface LocationCardProps {
   location: RestaurantLocation;
+  holidaysExpanded: boolean;
+  onToggleHolidays: () => void;
 }
 
 const LOCATION_IMAGES: Record<RestaurantLocation["id"], string> = {
@@ -15,8 +16,7 @@ const LOCATION_IMAGES: Record<RestaurantLocation["id"], string> = {
   "palatul-mikes": "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1100&q=85",
 };
 
-export function LocationCard({ location }: LocationCardProps) {
-  const [showHolidays, setShowHolidays] = useState(false);
+export function LocationCard({ location, holidaysExpanded, onToggleHolidays }: LocationCardProps) {
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.address)}`;
 
   return (
@@ -66,23 +66,14 @@ export function LocationCard({ location }: LocationCardProps) {
 
         <button
           type="button"
-          aria-expanded={showHolidays}
-          onClick={() => setShowHolidays((current) => !current)}
+          aria-expanded={holidaysExpanded}
+          aria-controls="holiday-program-dialog"
+          onClick={onToggleHolidays}
           className="mt-4 flex min-h-11 w-full items-center justify-between rounded-xl bg-[#F5F0E8] px-4 text-left text-xs font-semibold text-[#12261E] transition hover:bg-[#EEE5D6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
         >
           <span>Program de sărbători</span>
-          <span aria-hidden="true" className="text-base text-amber-800">{showHolidays ? "−" : "+"}</span>
+          <span aria-hidden="true" className="text-base text-amber-800">{holidaysExpanded ? "Orarul deschis ↑" : "Vezi orarul →"}</span>
         </button>
-        {showHolidays && (
-          <ul className="mt-2 divide-y divide-[#12261E]/10 rounded-xl border border-[#12261E]/10 px-4 text-xs">
-            {location.holidaySchedule.map((holiday) => (
-              <li key={holiday.date} className="flex items-center justify-between gap-3 py-2.5">
-                <span className="font-medium text-[#12261E]">{holiday.label}</span>
-                <span className={`text-right font-semibold ${holiday.isClosed ? "text-red-800" : "text-emerald-800"}`}>{holiday.hours}</span>
-              </li>
-            ))}
-          </ul>
-        )}
 
         <div className="mt-auto grid grid-cols-[1fr_auto_auto] gap-2 border-t border-[#12261E]/10 pt-5">
           <Link href={`/rezervari?locatie=${location.id}`} className="flex min-h-11 items-center justify-center rounded-full bg-[#12261E] px-4 text-xs font-bold text-amber-300 transition hover:bg-[#1B382C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Rezervă o masă</Link>
