@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { LOCATIONS, type CityName, type LocationId } from "@/data/locations";
-import type { MenuItem } from "@/data/menu";
+import type { MenuItem, MenuSelection } from "@/data/menu";
 import { MenuExplorer } from "@/components/menu/MenuExplorer";
 
 interface MenuExperienceProps {
@@ -15,6 +15,7 @@ const CITIES: CityName[] = ["București", "Cluj-Napoca"];
 export function MenuExperience({ items }: MenuExperienceProps) {
   const [city, setCity] = useState<CityName>("București");
   const [locationId, setLocationId] = useState<LocationId>("uranus");
+  const [selection, setSelection] = useState<MenuSelection[]>([]);
 
   const locations = useMemo(
     () => LOCATIONS.filter((location) => location.city === city),
@@ -29,10 +30,18 @@ export function MenuExperience({ items }: MenuExperienceProps) {
     [items, selectedLocation.id, city]
   );
   const hasUnverifiedItems = locationItems.some((item) => !item.locationIds);
+  const bookingHref = useMemo(() => {
+    const params = new URLSearchParams({ locatie: selectedLocation.id });
+    if (selection.length > 0) {
+      params.set("preparate", selection.map(({ id, optionLabel }) => optionLabel ? `${id}::${optionLabel}` : id).join(","));
+    }
+    return `/rezervari?${params.toString()}`;
+  }, [selectedLocation.id, selection]);
 
   const handleCityChange = (nextCity: CityName) => {
     const firstLocation = LOCATIONS.find((location) => location.city === nextCity);
     setCity(nextCity);
+    setSelection([]);
     if (firstLocation) setLocationId(firstLocation.id);
   };
 
@@ -46,7 +55,7 @@ export function MenuExperience({ items }: MenuExperienceProps) {
               <h1 className="mt-3 font-serif text-4xl font-medium leading-tight sm:text-5xl">Bucate de casă.<br className="hidden sm:block" /> Bere bună la masă.</h1>
               <p className="mt-4 max-w-2xl text-sm leading-6 text-white/75 sm:text-base">Alege casa pe care vrei s-o vizitezi și descoperă preparatele și recomandările ei.</p>
             </div>
-            <Link href={`/rezervari?locatie=${selectedLocation.id}`} className="inline-flex min-h-12 items-center justify-center rounded-full bg-amber-500 px-6 text-sm font-bold text-[#12261E] transition hover:-translate-y-0.5 hover:bg-amber-400">Rezervă la {selectedLocation.shortName}</Link>
+            <Link href={bookingHref} className="inline-flex min-h-12 items-center justify-center rounded-full bg-amber-500 px-6 text-sm font-bold text-[#12261E] transition hover:-translate-y-0.5 hover:bg-amber-400">Rezervă la {selectedLocation.shortName}</Link>
           </div>
         </div>
       </section>
@@ -84,7 +93,7 @@ export function MenuExperience({ items }: MenuExperienceProps) {
                 {locations.map((location) => {
                   const active = selectedLocation.id === location.id;
                   return (
-                    <button key={location.id} type="button" aria-pressed={active} onClick={() => setLocationId(location.id)} className={`min-h-10 rounded-full border px-4 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 ${active ? "border-[#12261E] bg-[#12261E] text-amber-300" : "border-[#12261E]/10 bg-white text-[#12261E]/75 hover:border-amber-600/50 hover:bg-[#FAF7F2]"}`}>
+                    <button key={location.id} type="button" aria-pressed={active} onClick={() => { setLocationId(location.id); setSelection([]); }} className={`min-h-10 rounded-full border px-4 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 ${active ? "border-[#12261E] bg-[#12261E] text-amber-300" : "border-[#12261E]/10 bg-white text-[#12261E]/75 hover:border-amber-600/50 hover:bg-[#FAF7F2]"}`}>
                       {location.shortName}
                     </button>
                   );
@@ -102,7 +111,7 @@ export function MenuExperience({ items }: MenuExperienceProps) {
             <h2 className="mt-1 font-serif text-3xl font-semibold">{selectedLocation.shortName}</h2>
             <p className="mt-1 text-xs text-[#12261E]/60">{selectedLocation.hours.display}</p>
           </div>
-          <Link href={`/rezervari?locatie=${selectedLocation.id}`} className="text-xs font-semibold text-amber-900 underline decoration-amber-500/60 underline-offset-4">Rezervă la această locație →</Link>
+          <Link href={bookingHref} className="text-xs font-semibold text-amber-900 underline decoration-amber-500/60 underline-offset-4">Rezervă la această locație →</Link>
         </div>
         {(selectedLocation.id === "oprea-soare" || selectedLocation.id === "elena-lupescu") && (
           <div className="mb-6 rounded-2xl border border-amber-500/25 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-950">
@@ -120,7 +129,7 @@ export function MenuExperience({ items }: MenuExperienceProps) {
             Meniul pentru această locație nu a fost încă adăugat. Alege Uranus pentru a consulta meniul disponibil acum.
           </div>
         )}
-        <MenuExplorer key={selectedLocation.id} items={locationItems} locationId={selectedLocation.id} locationName={selectedLocation.shortName} />
+        <MenuExplorer key={selectedLocation.id} items={locationItems} locationId={selectedLocation.id} locationName={selectedLocation.shortName} onSelectionChange={setSelection} />
       </section>
     </div>
   );

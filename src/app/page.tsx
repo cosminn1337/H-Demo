@@ -3,11 +3,12 @@ import Link from "next/link";
 import { LOCATIONS } from "@/data/locations";
 import { MENU_ITEMS } from "@/data/menu";
 import { PROMOTIONS } from "@/data/promotions";
+import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 
 export const metadata: Metadata = {
   title: "Hanu' Berarilor — Berării Gastronomice | București & Cluj-Napoca",
   description:
-    "Redesign-ul prototip pentru Hanu' Berarilor: 4 case istorice, meniu interactiv cu pairing de bere, rezervări validate pe locație și oferte de evenimente.",
+    "Descoperă cele patru case Hanu' Berarilor, explorează meniurile și rezervă o masă în București sau Cluj-Napoca.",
 };
 
 export default function HomePage() {
@@ -20,7 +21,7 @@ export default function HomePage() {
     <div className="space-y-24 pb-24">
       {/* 1. Hero */}
       <section className="relative isolate min-h-[650px] overflow-hidden bg-[#12261E] text-[#FAF7F2] sm:min-h-[730px]">
-        <div className="absolute inset-0 -z-20 bg-[url('https://hanuberarilor.ro/wp-content/uploads/2024/01/slider-homebar2.png')] bg-cover bg-center" />
+        <div className="absolute inset-0 -z-20"><ImageWithFallback src="https://hanuberarilor.ro/wp-content/uploads/2024/01/slider-homebar2.png" alt="Interiorul istoric Hanu' Berarilor" priority sizes="100vw" /></div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0B1712]/95 via-[#0B1712]/75 to-[#0B1712]/15" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0B1712]/70 via-transparent to-[#0B1712]/10" />
         <div className="mx-auto flex min-h-[650px] max-w-7xl flex-col justify-center px-5 py-20 sm:min-h-[730px] sm:px-8 lg:px-10">

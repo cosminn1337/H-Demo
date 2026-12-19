@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { RestaurantLocation } from "@/data/locations";
+import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 
 interface LocationCardProps {
   location: RestaurantLocation;
@@ -22,13 +23,7 @@ export function LocationCard({ location, holidaysExpanded, onToggleHolidays }: L
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[1.4rem] border border-[#12261E]/10 bg-white shadow-[0_8px_32px_rgba(18,38,30,0.06)] transition duration-300 hover:-translate-y-1 hover:border-amber-600/35 hover:shadow-[0_20px_48px_rgba(18,38,30,0.13)]">
       <div className="relative h-52 overflow-hidden bg-[#1B382C] sm:h-56">
-        {/* Remote editorial photography supplied by the source image host. */}
-        <div
-          role="img"
-          aria-label={`Atmosferă la ${location.shortName}`}
-          className="absolute inset-0 bg-cover bg-center transition duration-700 group-hover:scale-105"
-          style={{ backgroundImage: `url("${LOCATION_IMAGES[location.id]}")` }}
-        />
+        <ImageWithFallback src={LOCATION_IMAGES[location.id]} alt={`Atmosferă la ${location.shortName}`} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="transition duration-700 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0B1712]/85 via-[#0B1712]/10 to-[#0B1712]/15" />
         <span className="absolute left-4 top-4 rounded-full border border-white/25 bg-[#10231B]/75 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur">
           {location.city}

@@ -32,7 +32,7 @@ export function ReservationModal({
   const [locationId, setLocationId] = useState<LocationId>(initialLocationId);
   const [date, setDate] = useState<string>(minimumDate);
   const [time, setTime] = useState<string>(() => getLocationById(initialLocationId).hours.open);
-  const [guests, setGuests] = useState<number>(4);
+  const [guestsInput, setGuestsInput] = useState<string>("4");
   const [zone, setZone] = useState<DiningZone>("Salon");
   const [fullName, setFullName] = useState<string>("");
   const [phone, setPhone] = useState<string>("");
@@ -40,6 +40,10 @@ export function ReservationModal({
   const [notes, setNotes] = useState<string>(initialNotes);
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [attemptedSubmit, setAttemptedSubmit] = useState<boolean>(false);
+  const [copyStatus, setCopyStatus] = useState<string>("");
+
+  const parsedGuests = Number.parseInt(guestsInput, 10);
+  const guests = Number.isFinite(parsedGuests) ? parsedGuests : 0;
 
   const location = useMemo(() => getLocationById(locationId), [locationId]);
 
@@ -68,9 +72,8 @@ export function ReservationModal({
     [location, date, time, guests, fullName, email, phone, minimumDate]
   );
 
-  const mailtoHref = useMemo(() => {
-    const subject = `Cerere rezervare · ${location.shortName} · ${date} ${time}`;
-    const body = [
+  const emailSubject = `Cerere rezervare · ${location.shortName} · ${date} ${time}`;
+  const emailBody = useMemo(() => [
       `Nume: ${fullName.trim()}`,
       `Locație: ${location.name}`,
       `Data: ${date}`,
@@ -80,9 +83,17 @@ export function ReservationModal({
       `Telefon: ${phone.trim()}`,
       `Email: ${email.trim()}`,
       notes.trim() ? `Note: ${notes.trim()}` : "",
-    ].filter(Boolean).join("\n");
-    return `mailto:${location.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  }, [location, date, time, fullName, guests, activeZone, phone, email, notes]);
+    ].filter(Boolean).join("\n"), [location, date, time, fullName, guests, activeZone, phone, email, notes]);
+  const mailtoHref = `mailto:${location.email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+
+  const copyRequest = async () => {
+    try {
+      await navigator.clipboard.writeText(`Către: ${location.email}\nSubiect: ${emailSubject}\n\n${emailBody}`);
+      setCopyStatus("Cererea a fost copiată. O poți lipi într-un mesaj către locație.");
+    } catch {
+      setCopyStatus("Copierea automată nu este disponibilă. Selectează și copiază detaliile de mai jos.");
+    }
+  };
 
   const handleLocationChange = (nextId: LocationId) => {
     const nextLoc = getLocationById(nextId);
@@ -110,14 +121,15 @@ export function ReservationModal({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (holidayInfo?.isClosed) return;
     setAttemptedSubmit(true);
 
     if (!validation.valid || validation.shouldRedirectToEvents) {
       return;
     }
 
+    setCopyStatus("");
     setSubmitted(true);
-    window.location.href = mailtoHref;
   };
 
   return (
@@ -198,16 +210,19 @@ export function ReservationModal({
           role="status"
           className="mt-5 rounded-xl border border-emerald-700/30 bg-emerald-50 p-4 text-sm text-emerald-950"
         >
-          <p className="font-semibold">
-            Cererea pentru {location.shortName} este gata în aplicația ta de email.
-          </p>
-          <a
-            href={mailtoHref}
-            className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-emerald-800 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-900"
-          >
-            Redeschide cererea în email
-          </a>
-          <p className="mt-2 text-[11px] text-emerald-900/75">Se va deschide aplicația de email cu detaliile completate. Rezervarea se confirmă după răspunsul locației.</p>
+          <p className="font-semibold">Cererea pentru {location.shortName} este pregătită.</p>
+          <p className="mt-1 text-xs">Alege cum vrei să o trimiți. Rezervarea se confirmă după răspunsul locației.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a href={mailtoHref} className="inline-flex min-h-11 items-center rounded-lg bg-emerald-800 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-900">
+              Deschide aplicația de email
+            </a>
+            <button type="button" onClick={copyRequest} className="inline-flex min-h-11 items-center rounded-lg border border-emerald-900/25 px-4 py-2 text-xs font-semibold hover:bg-emerald-100">
+              Copiază cererea
+            </button>
+          </div>
+          {copyStatus && <p role="status" className="mt-2 text-xs">{copyStatus}</p>}
+          <label htmlFor="reservation-email-copy" className="mt-3 block text-[11px] font-semibold">Detaliile cererii (copiere manuală)</label>
+          <textarea id="reservation-email-copy" readOnly value={`Către: ${location.email}\nSubiect: ${emailSubject}\n\n${emailBody}`} rows={5} className="mt-1 w-full rounded-lg border border-emerald-900/20 bg-white/70 p-2 text-xs" />
           <p className="mt-1 text-xs text-emerald-900/85">
             {location.name} · {date} la {time} · {guests} persoane · Zona{" "}
             {activeZone}
@@ -307,11 +322,15 @@ export function ReservationModal({
               type="number"
               min={1}
               max={60}
-              value={guests}
+              value={guestsInput}
               onChange={(e) => {
-                const parsed = Number.parseInt(e.target.value, 10);
-                setGuests(Number.isNaN(parsed) ? 1 : parsed);
+                setGuestsInput(e.target.value);
                 setSubmitted(false);
+              }}
+              onBlur={() => {
+                const parsed = Number.parseInt(guestsInput, 10);
+                const clampedGuests = Number.isFinite(parsed) ? Math.min(60, Math.max(1, parsed)) : 1;
+                setGuestsInput(String(clampedGuests));
               }}
               className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#12261E] focus:border-amber-600 focus:outline-none"
               required
@@ -468,9 +487,10 @@ export function ReservationModal({
           ) : (
             <button
               type="submit"
-              className="min-h-11 rounded-xl bg-[#12261E] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-amber-300 hover:bg-[#1B382C]"
+              disabled={holidayInfo?.isClosed === true}
+              className="min-h-11 rounded-xl bg-[#12261E] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-amber-300 hover:bg-[#1B382C] disabled:cursor-not-allowed disabled:opacity-45"
             >
-              Trimite cererea prin email
+              {holidayInfo?.isClosed ? "Restaurantul este închis" : "Pregătește cererea"}
             </button>
           )}
         </div>

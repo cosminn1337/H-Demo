@@ -29,11 +29,28 @@ async function ReservationsContent({ searchParams }: ReservationsPageProps) {
   const requestedLocationId = Array.isArray(params.locatie) ? params.locatie[0] : params.locatie;
   const initialLocationId: LocationId = LOCATIONS.find((location) => location.id === requestedLocationId)?.id ?? "uranus";
   await io();
-  const minimumDate = new Date().toISOString().slice(0, 10);
-  const requestedItemIds = Array.isArray(params.preparate) ? params.preparate.join(",").split(",") : (params.preparate ?? "").split(",");
+  const dateParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Bucharest",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const localDate = Object.fromEntries(dateParts.map(({ type, value }) => [type, value]));
+  const minimumDate = `${localDate.year}-${localDate.month}-${localDate.day}`;
+  const requestedSelections = (Array.isArray(params.preparate) ? params.preparate.join(",") : (params.preparate ?? ""))
+    .split(",")
+    .map((selection) => {
+      const [id, optionLabel] = selection.split("::", 2);
+      return { id, optionLabel };
+    })
+    .filter((selection) => selection.id.length > 0);
   const initialNotes = MENU_ITEMS
-    .filter((item) => requestedItemIds.includes(item.id) && (!item.locationIds || item.locationIds.includes(initialLocationId)))
-    .map((item) => item.name)
+    .flatMap((item) => {
+      const requested = requestedSelections.find((selection) => selection.id === item.id);
+      if (!requested || (item.locationIds && !item.locationIds.includes(initialLocationId))) return [];
+      const option = item.priceOptions?.find((priceOption) => priceOption.label === requested.optionLabel);
+      return [option ? `${item.name} (${option.label})` : item.name];
+    })
     .join(", ");
 
   return (

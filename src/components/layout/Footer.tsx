@@ -102,8 +102,13 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#FAF7F2]/60 sm:flex-row">
-          <p>© 2026 Hanu&apos; Berarilor · Prototip tehnic Next.js + TypeScript.</p>
-          <p>Termeni · Cookies · Confidențialitate · Sustenabilitate</p>
+          <p>© 2026 Hanu&apos; Berarilor · Grupul City Grill.</p>
+          <nav aria-label="Informații și politici" className="flex flex-wrap justify-center gap-x-3 gap-y-1 sm:justify-end">
+            <Link href="/termeni" className="hover:text-amber-300">Termeni</Link>
+            <Link href="/cookies" className="hover:text-amber-300">Cookies</Link>
+            <Link href="/confidentialitate" className="hover:text-amber-300">Confidențialitate</Link>
+            <Link href="/sustenabilitate" className="hover:text-amber-300">Sustenabilitate</Link>
+          </nav>
         </div>
       </div>
     </footer>

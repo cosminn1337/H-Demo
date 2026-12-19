@@ -41,8 +41,9 @@ const EVENT_PACKAGES: Array<{
 export default function EventsPage() {
   const [eventType, setEventType] = useState<EventType>("Corporate");
   const [locationId, setLocationId] = useState<LocationId>("uranus");
-  const [guests, setGuests] = useState<number>(45);
+  const [guestsInput, setGuestsInput] = useState<string>("45");
   const [winterMomentsActive, setWinterMomentsActive] = useState<boolean>(true);
+  const parsedGuests = Number.parseInt(guestsInput, 10);
 
   const selectedPackage = useMemo(
     () => EVENT_PACKAGES.find((p) => p.type === eventType) ?? EVENT_PACKAGES[0],
@@ -53,6 +54,9 @@ export default function EventsPage() {
     () => LOCATIONS.find((l) => l.id === locationId) ?? LOCATIONS[0],
     [locationId]
   );
+  const guests = Number.isFinite(parsedGuests)
+    ? Math.min(parsedGuests, selectedLocation.capacityEvents)
+    : 0;
 
   const qualifiesForWinterMoments = winterMomentsActive && guests >= 30;
   const discountRate = qualifiesForWinterMoments ? 0.1 : 0;
@@ -199,7 +203,10 @@ export default function EventsPage() {
                     const nextLocation = LOCATIONS.find((location) => location.id === e.target.value);
                     if (!nextLocation) return;
                     setLocationId(nextLocation.id);
-                    setGuests((currentGuests) => Math.min(currentGuests, nextLocation.capacityEvents));
+                    const parsed = Number.parseInt(guestsInput, 10);
+                    if (Number.isFinite(parsed)) {
+                      setGuestsInput(String(Math.min(parsed, nextLocation.capacityEvents)));
+                    }
                   }}
                   className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-4 py-2.5 text-sm text-[#12261E]"
                 >
@@ -223,12 +230,14 @@ export default function EventsPage() {
                   type="number"
                   min={15}
                   max={selectedLocation.capacityEvents}
-                  value={guests}
-                  onChange={(e) => {
-                    const parsed = Number.parseInt(e.target.value, 10);
-                    setGuests(Number.isNaN(parsed)
-                      ? Math.min(30, selectedLocation.capacityEvents)
-                      : Math.min(selectedLocation.capacityEvents, Math.max(15, parsed)));
+                  value={guestsInput}
+                  onChange={(e) => setGuestsInput(e.target.value)}
+                  onBlur={() => {
+                    const parsed = Number.parseInt(guestsInput, 10);
+                    const clampedGuests = Number.isFinite(parsed)
+                      ? Math.min(selectedLocation.capacityEvents, Math.max(15, parsed))
+                      : Math.min(30, selectedLocation.capacityEvents);
+                    setGuestsInput(String(clampedGuests));
                   }}
                   className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-4 py-2.5 text-sm text-[#12261E]"
                 />

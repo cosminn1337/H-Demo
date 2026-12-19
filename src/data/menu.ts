@@ -8,6 +8,7 @@ export type MenuCategory =
 export type DietaryTag = "Recomandarea Bucătarului" | "Picant" | "Vegetarian" | "De Post" | "Pentru 2+ persoane";
 
 export interface MenuPriceOption { label: string; priceRon: number }
+export interface MenuSelection { id: string; optionLabel?: string }
 export interface MenuItem {
   id: string;
   name: string;

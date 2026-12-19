@@ -18,9 +18,15 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://hanuberarilor.ro"),
   title: "Hanu' Berarilor — Berării Gastronomice | București & Cluj-Napoca",
   description:
-    "Prototip modern pentru Hanu' Berarilor: meniuri interactive cu pairing de bere, rezervări validate pe locație, program artistic și oferte de evenimente.",
+    "Descoperă restaurantele Hanu' Berarilor, meniurile, programul și ofertele. Rezervă o masă în București sau Cluj-Napoca.",
+  icons: {
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/favicon.png", type: "image/png", sizes: "32x32" }],
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: "/site.webmanifest",
 };
 
 export default function RootLayout({

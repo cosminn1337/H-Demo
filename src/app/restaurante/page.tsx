@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LocationDirectory } from "@/components/locations/LocationDirectory";
+import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 
 export const metadata: Metadata = {
   title: "Restaurante | Descoperă cele patru case Hanu' Berarilor",
@@ -30,7 +31,7 @@ export default function LocationsPage() {
   return (
     <div className="pb-20">
       <section className="relative isolate overflow-hidden bg-[#12261E] text-[#FAF7F2]">
-        <div className="absolute inset-0 -z-20 bg-[url('https://hanuberarilor.ro/wp-content/uploads/2024/01/slider-homebar2.png')] bg-cover bg-center" />
+        <div className="absolute inset-0 -z-20"><ImageWithFallback src="https://hanuberarilor.ro/wp-content/uploads/2024/01/slider-homebar2.png" alt="Fațada istorică Hanu' Berarilor" priority sizes="100vw" /></div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0B1712]/95 via-[#0B1712]/80 to-[#0B1712]/45" />
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28 lg:px-10">
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-300">București · Cluj-Napoca · Din 1914</p>

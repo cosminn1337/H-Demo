@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="100" y1="70" x2="1500" y2="860" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1B382C"/><stop offset="1" stop-color="#0B1712"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#F3C56A"/><stop offset="1" stop-color="#9E6425"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h1600v900H0z"/>
+  <circle cx="1280" cy="150" r="330" stroke="#E3B04F" stroke-opacity=".12" stroke-width="2"/>
+  <circle cx="1280" cy="150" r="270" stroke="#E3B04F" stroke-opacity=".1"/>
+  <path d="M0 700c260-100 430-65 690 20s570 120 910-45v225H0V700Z" fill="#07110D" fill-opacity=".5"/>
+  <path d="M370 670V350l130-85 130 85v320M630 670V290l180-120 180 120v380M990 670V370l120-80 120 80v300" stroke="url(#gold)" stroke-opacity=".7" stroke-width="8"/>
+  <path d="M345 355h310M600 295h470M965 375h290M405 670V470h190v200M690 670V380h190v290M1030 670V470h160v200" stroke="#FAF7F2" stroke-opacity=".48" stroke-width="6"/>
+  <path d="M0 760h1600" stroke="#E3B04F" stroke-opacity=".45" stroke-width="2"/>
+  <text x="800" y="820" fill="#FAF7F2" fill-opacity=".65" font-family="Georgia,serif" font-size="26" letter-spacing="7" text-anchor="middle">HANU' BERARILOR · DIN 1914</text>
+</svg>

@@ -65,7 +65,9 @@ export function Navbar() {
         {/* Desktop Nav */}
         <nav aria-label="Navigație principală" className="hidden items-center gap-5 lg:gap-7 md:flex">
           {NAV_LINKS.map((item) => {
-            const isActive = pathname === item.href;
+            const isActive = item.href === "/"
+              ? pathname === "/"
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
@@ -217,10 +219,12 @@ export function Navbar() {
         </div>
       )}
     </header>
-      <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-[#12261E]/10 bg-[#FAF7F2]/95 p-3 shadow-[0_-8px_30px_rgba(18,38,30,0.12)] backdrop-blur md:hidden">
-        <Link href="/meniu" className="rounded-full border border-[#12261E]/20 px-4 py-3 text-center text-xs font-semibold text-[#12261E]">{copy.seeMenu}</Link>
-        <Link href="/rezervari" className="rounded-full bg-amber-500 px-4 py-3 text-center text-xs font-bold text-[#12261E]">{copy.reserveTable}</Link>
-      </div>
+      {!pathname.startsWith("/meniu") && !pathname.startsWith("/rezervari") && (
+        <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-[#12261E]/10 bg-[#FAF7F2]/95 p-3 shadow-[0_-8px_30px_rgba(18,38,30,0.12)] backdrop-blur md:hidden">
+          <Link href="/meniu" className="rounded-full border border-[#12261E]/20 px-4 py-3 text-center text-xs font-semibold text-[#12261E]">{copy.seeMenu}</Link>
+          <Link href="/rezervari" className="rounded-full bg-amber-500 px-4 py-3 text-center text-xs font-bold text-[#12261E]">{copy.reserveTable}</Link>
+        </div>
+      )}
     </>
   );
 }

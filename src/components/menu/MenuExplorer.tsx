@@ -8,12 +8,14 @@ import {
   type DietaryTag,
   type MenuCategory,
   type MenuItem,
+  type MenuSelection,
 } from "@/data/menu";
 
 interface MenuExplorerProps {
   items: MenuItem[];
   locationId: LocationId;
   locationName: string;
+  onSelectionChange: (selection: MenuSelection[]) => void;
 }
 
 const DIETARY_TAGS: DietaryTag[] = [
@@ -24,14 +26,24 @@ const DIETARY_TAGS: DietaryTag[] = [
   "Pentru 2+ persoane",
 ];
 
-export function MenuExplorer({ items, locationId, locationName }: MenuExplorerProps) {
+export function MenuExplorer({ items, locationId, locationName, onSelectionChange }: MenuExplorerProps) {
   const [categoryFilter, setCategoryFilter] = useState<"all" | MenuCategory>("all");
   const [tagFilter, setTagFilter] = useState<"all" | DietaryTag>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
+  const availableCategories = useMemo(
+    () => MENU_CATEGORIES.filter((category) => items.some((item) => item.category === category)),
+    [items]
+  );
+  const availableTags = useMemo(
+    () => DIETARY_TAGS.filter((tag) => items.some((item) => item.tags.includes(tag))),
+    [items]
+  );
 
   const filteredItems = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase();
+    const normalizeText = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+    const normalizedQuery = normalizeText(searchQuery.trim());
 
     return items.filter((item) => {
       if (categoryFilter !== "all" && item.category !== categoryFilter) {
@@ -48,8 +60,8 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
           item.beerPairing ?? "",
           ...(item.allergens ?? []),
         ]
-          .join(" ")
-          .toLowerCase();
+          .map(normalizeText)
+          .join(" ");
         if (!haystack.includes(normalizedQuery)) {
           return false;
         }
@@ -63,15 +75,32 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
     [items, selectedIds]
   );
 
-  const estimatedTotalRon = useMemo(
-    () => selectedItems.reduce((sum, item) => sum + item.priceRon, 0),
-    [selectedItems]
-  );
+  const selectedItemChoices = useMemo<MenuSelection[]>(() => selectedItems.map((item) => ({
+    id: item.id,
+    optionLabel: selectedVariants[item.id] ?? item.priceOptions?.[0]?.label,
+  })), [selectedItems, selectedVariants]);
+
+  const estimatedTotalRon = useMemo(() => selectedItems.reduce((sum, item) => {
+    const selectedOption = item.priceOptions?.find((option) => option.label === selectedVariants[item.id]);
+    return sum + (selectedOption?.priceRon ?? item.priceOptions?.[0]?.priceRon ?? item.priceRon);
+  }, 0), [selectedItems, selectedVariants]);
 
   const toggleSelectItem = (id: string) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((itemId) => itemId !== id) : [...prev, id]
-    );
+    const nextIds = selectedIds.includes(id) ? selectedIds.filter((itemId) => itemId !== id) : [...selectedIds, id];
+    setSelectedIds(nextIds);
+    onSelectionChange(nextIds.map((itemId) => ({
+      id: itemId,
+      optionLabel: selectedVariants[itemId] ?? items.find((item) => item.id === itemId)?.priceOptions?.[0]?.label,
+    })));
+  };
+
+  const selectVariant = (itemId: string, optionLabel: string) => {
+    const nextVariants = { ...selectedVariants, [itemId]: optionLabel };
+    setSelectedVariants(nextVariants);
+    onSelectionChange(selectedIds.map((selectedId) => ({
+      id: selectedId,
+      optionLabel: nextVariants[selectedId] ?? items.find((item) => item.id === selectedId)?.priceOptions?.[0]?.label,
+    })));
   };
 
   const resetFilters = () => {
@@ -135,7 +164,7 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
           >
             Toate categoriile
           </button>
-          {MENU_CATEGORIES.map((category) => {
+          {availableCategories.map((category) => {
             const active = categoryFilter === category;
             return (
               <button
@@ -170,7 +199,7 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
           >
             Oricare
           </button>
-          {DIETARY_TAGS.map((tag) => {
+          {availableTags.map((tag) => {
             const active = tagFilter === tag;
             return (
               <button
@@ -210,13 +239,16 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setSelectedIds([])}
+              onClick={() => {
+                setSelectedIds([]);
+                onSelectionChange([]);
+              }}
               className="rounded-lg border border-white/20 px-3 py-2 text-xs font-medium text-[#FAF7F2]/85 hover:bg-white/10"
             >
               Golește
             </button>
             <Link
-              href={`/rezervari?locatie=${locationId}&preparate=${selectedItems.map((item) => item.id).join(",")}`}
+              href={createReservationHref(locationId, selectedItemChoices)}
               className="rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#12261E] hover:bg-amber-400"
             >
               Mergi la rezervare
@@ -253,6 +285,7 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
           <div className="grid gap-5 md:grid-cols-2">
             {filteredItems.map((item) => {
               const isSelected = selectedIds.includes(item.id);
+              const selectedOption = item.priceOptions?.find((option) => option.label === selectedVariants[item.id]) ?? item.priceOptions?.[0];
               return (
                 <article
                   key={item.id}
@@ -274,7 +307,7 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
                       </div>
                       <div className="text-right">
                         <span className="rounded-lg bg-[#12261E] px-3 py-1 text-sm font-semibold text-amber-300">
-                          {item.priceRon} lei
+                          {selectedOption?.priceRon ?? item.priceRon} lei
                         </span>
                       </div>
                     </div>
@@ -284,9 +317,18 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
                     </p>
 
                     {item.priceOptions && (
-                      <p className="mt-2 text-xs text-[#12261E]/65">
-                        {item.priceOptions.map((option) => `${option.label}: ${option.priceRon} lei`).join(" · ")}
-                      </p>
+                      <div className="mt-3" role="group" aria-label={`Alege gramajul pentru ${item.name}`}>
+                        <p className="mb-1.5 text-[11px] font-semibold text-[#12261E]/65">Alege varianta</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {item.priceOptions.map((option) => (
+                            <button key={option.label} type="button" aria-pressed={selectedOption?.label === option.label}
+                              onClick={() => selectVariant(item.id, option.label)}
+                              className={`rounded-lg border px-2.5 py-1.5 text-[11px] ${selectedOption?.label === option.label ? "border-[#12261E] bg-[#12261E] font-semibold text-amber-300" : "border-[#12261E]/15 text-[#12261E]/75 hover:border-amber-600"}`}>
+                              {option.label} · {option.priceRon} lei
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                     )}
 
                     {/* Tag-uri */}
@@ -339,4 +381,12 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
       </section>
     </div>
   );
+}
+
+function createReservationHref(locationId: LocationId, selection: MenuSelection[]): string {
+  const params = new URLSearchParams({ locatie: locationId });
+  if (selection.length > 0) {
+    params.set("preparate", selection.map(({ id, optionLabel }) => optionLabel ? `${id}::${optionLabel}` : id).join(","));
+  }
+  return `/rezervari?${params.toString()}`;
 }

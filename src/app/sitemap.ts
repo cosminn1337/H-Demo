@@ -1,0 +1,24 @@
+import type { MetadataRoute } from "next";
+
+const SITE_URL = "https://hanuberarilor.ro";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const routes = [
+    "",
+    "/restaurante",
+    "/meniu",
+    "/evenimente",
+    "/promotii",
+    "/rezervari",
+    "/termeni",
+    "/cookies",
+    "/confidentialitate",
+    "/sustenabilitate",
+  ];
+
+  return routes.map((route): MetadataRoute.Sitemap[number] => ({
+    url: `${SITE_URL}${route}`,
+    changeFrequency: route === "" ? "weekly" : "monthly",
+    priority: route === "" ? 1 : route === "/rezervari" || route === "/restaurante" ? 0.9 : 0.7,
+  }));
+}
