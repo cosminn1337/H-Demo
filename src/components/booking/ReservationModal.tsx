@@ -17,6 +17,7 @@ import {
 interface ReservationModalProps {
   initialLocationId?: LocationId;
   minimumDate: string;
+  initialNotes?: string;
   onClose?: () => void;
   compact?: boolean;
 }
@@ -24,6 +25,7 @@ interface ReservationModalProps {
 export function ReservationModal({
   initialLocationId = "uranus",
   minimumDate,
+  initialNotes = "",
   onClose,
   compact = false,
 }: ReservationModalProps) {
@@ -35,7 +37,7 @@ export function ReservationModal({
   const [fullName, setFullName] = useState<string>("");
   const [phone, setPhone] = useState<string>("");
   const [email, setEmail] = useState<string>("");
-  const [notes, setNotes] = useState<string>("");
+  const [notes, setNotes] = useState<string>(initialNotes);
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [attemptedSubmit, setAttemptedSubmit] = useState<boolean>(false);
 

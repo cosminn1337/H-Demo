@@ -1,4 +1,4 @@
-import { CityName } from "./locations";
+import { CityName, LocationId } from "./locations";
 
 export type MenuCategory =
   | "Aperitive"
@@ -18,6 +18,11 @@ export interface MenuItem {
   weight: string;
   category: MenuCategory;
   cities: CityName[];
+  /**
+   * Confirmed restaurant availability. Undefined means the item is still part
+   * of the city-level demo menu and must not be presented as location-verified.
+   */
+  locationIds?: LocationId[];
   tags: DietaryTag[];
   allergens: string[];
   beerPairing?: string;

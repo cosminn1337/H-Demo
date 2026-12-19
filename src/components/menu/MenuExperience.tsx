@@ -1,0 +1,114 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { LOCATIONS, type CityName, type LocationId } from "@/data/locations";
+import type { MenuItem } from "@/data/menu";
+import { MenuExplorer } from "@/components/menu/MenuExplorer";
+
+interface MenuExperienceProps {
+  items: MenuItem[];
+}
+
+const CITIES: CityName[] = ["București", "Cluj-Napoca"];
+
+export function MenuExperience({ items }: MenuExperienceProps) {
+  const [city, setCity] = useState<CityName>("București");
+  const [locationId, setLocationId] = useState<LocationId>("uranus");
+
+  const locations = useMemo(
+    () => LOCATIONS.filter((location) => location.city === city),
+    [city]
+  );
+  const selectedLocation = locations.find((location) => location.id === locationId) ?? locations[0];
+
+  const locationItems = useMemo(
+    () => items.filter((item) => item.locationIds
+      ? item.locationIds.includes(selectedLocation.id)
+      : item.cities.includes(city)),
+    [items, selectedLocation.id, city]
+  );
+  const hasUnverifiedItems = locationItems.some((item) => !item.locationIds);
+
+  const handleCityChange = (nextCity: CityName) => {
+    const firstLocation = LOCATIONS.find((location) => location.city === nextCity);
+    setCity(nextCity);
+    if (firstLocation) setLocationId(firstLocation.id);
+  };
+
+  return (
+    <div className="pb-20">
+      <section className="bg-[#12261E] text-[#FAF7F2]">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-3xl">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300">De la bucătăria Hanului</p>
+              <h1 className="mt-3 font-serif text-4xl font-medium leading-tight sm:text-5xl">Bucate de casă.<br className="hidden sm:block" /> Bere bună la masă.</h1>
+              <p className="mt-4 max-w-2xl text-sm leading-6 text-white/75 sm:text-base">Alege casa pe care vrei s-o vizitezi și descoperă preparatele și recomandările ei.</p>
+            </div>
+            <Link href={`/rezervari?locatie=${selectedLocation.id}`} className="inline-flex min-h-12 items-center justify-center rounded-full bg-amber-500 px-6 text-sm font-bold text-[#12261E] transition hover:-translate-y-0.5 hover:bg-amber-400">Rezervă la {selectedLocation.shortName}</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+        <div className="rounded-3xl border border-[#12261E]/10 bg-white p-5 shadow-sm sm:p-7">
+          <div className="grid gap-7 lg:grid-cols-[0.7fr_1.3fr] lg:items-start">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-800">Pasul 1</p>
+              <h2 className="mt-1 font-serif text-2xl font-semibold">Alege orașul</h2>
+              <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Alege orașul pentru meniu">
+                {CITIES.map((option) => {
+                  const active = city === option;
+                  return (
+                    <button key={option} type="button" aria-pressed={active} onClick={() => handleCityChange(option)} className={`min-h-11 rounded-full px-5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 ${active ? "bg-[#12261E] text-amber-300" : "border border-[#12261E]/15 bg-[#FAF7F2] text-[#12261E] hover:border-amber-600"}`}>
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-800">Pasul 2</p>
+                  <h2 className="mt-1 font-serif text-2xl font-semibold">Alege restaurantul</h2>
+                </div>
+                <span className="text-xs text-[#12261E]/60">{locations.length} {locations.length === 1 ? "casă" : "case"} în {city}</span>
+              </div>
+              <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                {locations.map((location) => {
+                  const active = selectedLocation.id === location.id;
+                  return (
+                    <button key={location.id} type="button" aria-pressed={active} onClick={() => setLocationId(location.id)} className={`min-h-[92px] rounded-2xl border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 ${active ? "border-[#12261E] bg-[#12261E] text-white shadow-md" : "border-[#12261E]/10 bg-[#FAF7F2] text-[#12261E] hover:border-amber-600/50"}`}>
+                      <span className={`block text-sm font-semibold ${active ? "text-amber-300" : "text-[#12261E]"}`}>{location.shortName}</span>
+                      <span className={`mt-1.5 block line-clamp-2 text-[11px] leading-4 ${active ? "text-white/75" : "text-[#12261E]/60"}`}>{location.address}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8">
+        <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[#12261E]/10 pb-5 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-800">{selectedLocation.city} · Meniul casei</p>
+            <h2 className="mt-1 font-serif text-3xl font-semibold">{selectedLocation.shortName}</h2>
+            <p className="mt-1 text-xs text-[#12261E]/60">{selectedLocation.hours.display}</p>
+          </div>
+          <Link href={`/rezervari?locatie=${selectedLocation.id}`} className="text-xs font-semibold text-amber-900 underline decoration-amber-500/60 underline-offset-4">Rezervă la această locație →</Link>
+        </div>
+        {hasUnverifiedItems && (
+          <div role="note" className="mb-6 flex gap-3 rounded-2xl border border-amber-500/30 bg-amber-50 px-4 py-3.5 text-xs leading-5 text-amber-950">
+            <span aria-hidden="true" className="font-bold">i</span>
+            <p><strong>Meniu demonstrativ.</strong> Aceste preparate sunt încă grupate după oraș. Disponibilitatea și prețurile pentru {selectedLocation.shortName} vor fi confirmate când introducem meniul acestei locații.</p>
+          </div>
+        )}
+        <MenuExplorer key={selectedLocation.id} items={locationItems} locationId={selectedLocation.id} locationName={selectedLocation.shortName} />
+      </section>
+    </div>
+  );
+}

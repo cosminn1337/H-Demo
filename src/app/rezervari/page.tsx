@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LOCATIONS, type LocationId } from "@/data/locations";
+import { MENU_ITEMS } from "@/data/menu";
 import { ReservationModal } from "@/components/booking/ReservationModal";
 
 export const metadata: Metadata = {
@@ -12,12 +13,17 @@ export const metadata: Metadata = {
 export default async function ReservationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ locatie?: string | string[] }>;
+  searchParams: Promise<{ locatie?: string | string[]; preparate?: string | string[] }>;
 }) {
   const params = await searchParams;
   const requestedLocationId = Array.isArray(params.locatie) ? params.locatie[0] : params.locatie;
   const initialLocationId: LocationId = LOCATIONS.find((location) => location.id === requestedLocationId)?.id ?? "uranus";
   const minimumDate = new Date().toISOString().slice(0, 10);
+  const requestedItemIds = Array.isArray(params.preparate) ? params.preparate.join(",").split(",") : (params.preparate ?? "").split(",");
+  const initialNotes = MENU_ITEMS
+    .filter((item) => requestedItemIds.includes(item.id) && (!item.locationIds || item.locationIds.includes(initialLocationId)))
+    .map((item) => item.name)
+    .join(", ");
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -46,7 +52,7 @@ export default async function ReservationsPage({
 
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
         <div className="lg:col-span-7">
-          <ReservationModal initialLocationId={initialLocationId} minimumDate={minimumDate} />
+          <ReservationModal initialLocationId={initialLocationId} minimumDate={minimumDate} initialNotes={initialNotes} />
         </div>
 
         <aside className="space-y-4 lg:col-span-5">

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { CityName } from "@/data/locations";
+import type { LocationId } from "@/data/locations";
 import {
   MENU_CATEGORIES,
   type DietaryTag,
@@ -12,7 +12,8 @@ import {
 
 interface MenuExplorerProps {
   items: MenuItem[];
-  initialCity?: "all" | CityName;
+  locationId: LocationId;
+  locationName: string;
 }
 
 const DIETARY_TAGS: DietaryTag[] = [
@@ -23,24 +24,28 @@ const DIETARY_TAGS: DietaryTag[] = [
   "Pentru 2+ persoane",
 ];
 
-export function MenuExplorer({ items, initialCity = "all" }: MenuExplorerProps) {
-  const [cityFilter, setCityFilter] = useState<"all" | CityName>(initialCity);
+export function MenuExplorer({ items, locationId, locationName }: MenuExplorerProps) {
   const [categoryFilter, setCategoryFilter] = useState<"all" | MenuCategory>("all");
   const [tagFilter, setTagFilter] = useState<"all" | DietaryTag>("all");
+  const [allergenFilter, setAllergenFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const allergenOptions = useMemo(
+    () => [...new Set(items.flatMap((item) => item.allergens))].sort((a, b) => a.localeCompare(b, "ro")),
+    [items]
+  );
 
   const filteredItems = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
 
     return items.filter((item) => {
-      if (cityFilter !== "all" && !item.cities.includes(cityFilter)) {
-        return false;
-      }
       if (categoryFilter !== "all" && item.category !== categoryFilter) {
         return false;
       }
       if (tagFilter !== "all" && !item.tags.includes(tagFilter)) {
+        return false;
+      }
+      if (allergenFilter !== "all" && !item.allergens.includes(allergenFilter)) {
         return false;
       }
       if (normalizedQuery.length > 0) {
@@ -59,7 +64,7 @@ export function MenuExplorer({ items, initialCity = "all" }: MenuExplorerProps) 
       }
       return true;
     });
-  }, [items, cityFilter, categoryFilter, tagFilter, searchQuery]);
+  }, [items, categoryFilter, tagFilter, allergenFilter, searchQuery]);
 
   const selectedItems = useMemo(
     () => items.filter((item) => selectedIds.includes(item.id)),
@@ -78,9 +83,9 @@ export function MenuExplorer({ items, initialCity = "all" }: MenuExplorerProps) 
   };
 
   const resetFilters = () => {
-    setCityFilter("all");
     setCategoryFilter("all");
     setTagFilter("all");
+    setAllergenFilter("all");
     setSearchQuery("");
   };
 
@@ -107,30 +112,15 @@ export function MenuExplorer({ items, initialCity = "all" }: MenuExplorerProps) 
             />
           </div>
 
-          {/* Oraș */}
+          {/* Filtru alergeni */}
           <div className="lg:col-span-4">
-            <span className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/75">
-              Disponibilitate pe oraș
-            </span>
-            <div className="mt-1.5 inline-flex w-full rounded-xl border border-[#12261E]/15 bg-[#FAF7F2] p-1">
-              {(["all", "București", "Cluj-Napoca"] as const).map((city) => {
-                const active = cityFilter === city;
-                return (
-                  <button
-                    key={city}
-                    type="button"
-                    onClick={() => setCityFilter(city)}
-                    className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                      active
-                        ? "bg-[#12261E] text-amber-300"
-                        : "text-[#12261E]/75 hover:text-[#12261E]"
-                    }`}
-                  >
-                    {city === "all" ? "Toate" : city}
-                  </button>
-                );
-              })}
-            </div>
+            <label htmlFor="menu-allergen" className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/75">
+              Alergen
+            </label>
+            <select id="menu-allergen" value={allergenFilter} onChange={(event) => setAllergenFilter(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-3.5 text-xs text-[#12261E] focus:border-amber-600 focus:outline-none">
+              <option value="all">Toți alergenii</option>
+              {allergenOptions.map((allergen) => <option key={allergen} value={allergen}>{allergen}</option>)}
+            </select>
           </div>
 
           {/* Reset */}
@@ -226,7 +216,8 @@ export function MenuExplorer({ items, initialCity = "all" }: MenuExplorerProps) 
             </p>
             <p className="mt-0.5 text-sm text-[#FAF7F2]/85">
               {selectedItems.map((item) => item.name).join(" · ")} —{" "}
-              <strong className="text-amber-300">~{estimatedTotalRon} lei</strong>
+              <strong className="text-amber-300">~{estimatedTotalRon} lei</strong>{" "}
+              <span className="text-xs text-white/60">(câte unul din fiecare)</span>
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -238,7 +229,7 @@ export function MenuExplorer({ items, initialCity = "all" }: MenuExplorerProps) 
               Golește
             </button>
             <Link
-              href="/rezervari"
+              href={`/rezervari?locatie=${locationId}&preparate=${selectedItems.map((item) => item.id).join(",")}`}
               className="rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#12261E] hover:bg-amber-400"
             >
               Mergi la rezervare
@@ -251,10 +242,8 @@ export function MenuExplorer({ items, initialCity = "all" }: MenuExplorerProps) 
       <section aria-label="Preparate disponibile">
         <div className="mb-4 flex items-center justify-between text-xs text-[#12261E]/70">
           <span>
-            Afișăm <strong>{filteredItems.length}</strong> din <strong>{items.length}</strong>{" "}
-            poziții în meniu
+            <strong>{locationName}:</strong> {filteredItems.length} din {items.length} preparate
           </span>
-          {cityFilter !== "all" && <span>Filtru oraș: {cityFilter}</span>}
         </div>
 
         {filteredItems.length === 0 ? (
@@ -263,7 +252,7 @@ export function MenuExplorer({ items, initialCity = "all" }: MenuExplorerProps) 
               Nu am găsit preparate pentru filtrele alese.
             </p>
             <p className="mt-1 text-sm text-[#12261E]/70">
-              Încearcă să schimbi orașul sau să resetezi căutarea.
+              Încearcă altă categorie, alt filtru sau resetează căutarea.
             </p>
             <button
               type="button"
@@ -317,8 +306,8 @@ export function MenuExplorer({ items, initialCity = "all" }: MenuExplorerProps) 
                           {tag}
                         </span>
                       ))}
-                      <span className="rounded-md bg-emerald-950/5 px-2.5 py-1 text-[11px] text-[#12261E]/75">
-                        {item.cities.join(" · ")}
+                      <span className={`rounded-md px-2.5 py-1 text-[11px] ${item.locationIds ? "bg-emerald-950/5 text-[#12261E]/75" : "bg-amber-50 text-amber-900"}`}>
+                        {item.locationIds ? "Disponibilitate confirmată" : `Demo · oraș: ${item.cities.join(" · ")}`}
                       </span>
                     </div>
 
