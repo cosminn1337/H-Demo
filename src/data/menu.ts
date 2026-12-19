@@ -1,7 +1,7 @@
 import type { CityName, LocationId } from "./locations";
 
 export type MenuCategory =
-  | "Aperitive" | "Supe" | "Salate" | "Pește" | "Burgeri" | "Feluri principale"
+  | "Aperitive" | "Supe" | "Salate" | "Pește" | "Burgeri" | "Feluri principale" | "Mic dejun"
   | "Vită" | "Pasăre" | "Porc" | "Miel" | "Cârnați" | "Garnituri" | "Pâine"
   | "Deserturi" | "Bere" | "Cocktailuri" | "Băuturi fără alcool" | "Vinuri" | "Spirtoase" | "Cafea & ceai";
 
@@ -25,18 +25,18 @@ export interface MenuItem {
 }
 
 export const MENU_CATEGORIES: MenuCategory[] = [
-  "Aperitive", "Supe", "Salate", "Pește", "Burgeri", "Feluri principale", "Vită", "Pasăre", "Porc", "Miel", "Cârnați", "Garnituri", "Pâine", "Deserturi", "Bere", "Cocktailuri", "Băuturi fără alcool", "Vinuri", "Spirtoase", "Cafea & ceai",
+  "Aperitive", "Supe", "Salate", "Pește", "Burgeri", "Feluri principale", "Mic dejun", "Vită", "Pasăre", "Porc", "Miel", "Cârnați", "Garnituri", "Pâine", "Deserturi", "Bere", "Cocktailuri", "Băuturi fără alcool", "Vinuri", "Spirtoase", "Cafea & ceai",
 ];
 
 const U = ["uranus"] satisfies LocationId[];
+const S = ["oprea-soare"] satisfies LocationId[];
 const B = ["București"] satisfies CityName[];
 const qr = "Ingredientele și alergenii se verifică în QR-ul din restaurant.";
-const tags: DietaryTag[] = [];
 function item(id: string, name: string, priceRon: number, weight: string, category: MenuCategory, description = "", extra: Partial<MenuItem> = {}): MenuItem {
   return { id, name, priceRon, weight, category, description, cities: B, locationIds: U, tags: [], allergens: [], allergenNote: qr, ...extra };
 }
 
-export const MENU_ITEMS: MenuItem[] = [
+const URANUS_MENU_ITEMS: MenuItem[] = [
   item("icre-crap", "Icre de crap cu mix de măsline", 32, "100 g / 40 g", "Aperitive"),
   item("gustare-vegetariana", "Gustare vegetariană", 52, "300 g", "Aperitive", "Zacuscă, salată de vinete și fasole bătută.", { tags: ["Vegetarian"] }),
   item("fasole-batuta", "Fasole bătută zen", 25, "200 g", "Aperitive", "Servită cu tartar de gogonele.", { tags: ["De Post"] }),
@@ -74,6 +74,8 @@ export const MENU_ITEMS: MenuItem[] = [
   item("tigaie-picanta", "Tigaie picantă", 53, "240 g", "Feluri principale", "Ceafă de porc, piept de pui și carne de vită cu legume.", { tags: ["Picant"] }),
   item("platou-carne-co", "Platou Carne & Co.", 102, "940 g", "Feluri principale", "Piept de pui, ceafă de porc, pulpă de curcan, mici și cârnați.", { tags: ["Pentru 2+ persoane"] }),
   item("platou-gloria", "Platou Gloria Berii", 110, "860 g", "Feluri principale", "Cârnați, mici, crispy de pui și cartofi prăjiți.", { tags: ["Pentru 2+ persoane"] }),
+  item("mititei-doc", "Mititei DOC", 12, "60 g", "Cârnați", "Ediție specială după rețeta proprie."),
+  item("carnati-bere", "Cârnați de bere", 34, "180 g", "Cârnați", "Ca în Ploieștiul de odinioară."),
   item("antricot-angus", "Antricot Angus de Uruguay", 171, "200 g", "Vită"),
   item("coaste-vita", "Coaste de vită", 132, "330 g", "Vită"),
   item("snitel-vita", "Șnițel din vrăbioară de vită", 63, "205 g", "Vită"),
@@ -157,5 +159,44 @@ export const MENU_ITEMS: MenuItem[] = [
   item("jack-daniels", "Jack Daniel’s", 32.5, "40 ml", "Spirtoase"),
 ];
 
-// Re-exported for consumers that need a shared empty tag collection.
-export { tags as EMPTY_MENU_TAGS };
+const OPREA_SOARE_PRICE_OVERRIDES: Record<string, number> = {
+  "icre-crap": 33, "gustare-vegetariana": 54, "fasole-batuta": 26, "salata-vinete": 35, "bulz-montan": 36.5,
+  "branza-crocanta": 36, "adevaratul-cascaval": 40.5, "metru-mici": 239, "metru-porc": 249,
+  "ciorba-taraneasca": 32, "bors-cocos": 36, "salata-avocado": 47, "salata-camembert": 48, "salata-greceasca": 48,
+  dorada: 74, pastrav: 69.5, "saramura-crap": 74, "burger-wagyu": 92, "smash-burger": 78, "burger-avocado": 59,
+  sarmale: 78, "cartofi-nu-ma-uita": 48, "snitel-pui": 46, "platou-carne-co": 104, "platou-gloria": 112,
+  "antricot-angus": 174, "snitel-vita": 65, "rasol-vitel": 93, "ciolan-porc": 187, "coaste-bbq": 109,
+  "carnea-garnita": 94, "cotlet-berbecut": 109, "pastrama-oaie": 79, piure: 21, "orez-legume": 18.5,
+  "ciuperci-sote": 26, "cartofi-prajiti": 20.5, "cartofi-rozmarin": 20.5, "varza-calita": 22,
+  radacinoase: 22, "salata-sfecla": 18.5, "salata-asortata": 18.5, "ardei-copti": 30, "salata-varza": 16,
+  muraturi: 18, "tort-mere": 41, cheesecake: 43, profiterol: 49, inghetata: 39, "tort-joffre": 42,
+  "crepes-suzette": 54, "hocus-pocus": 51, "aperol-spritz": 48, "disaronno-sour": 46.5, hugo: 43.5,
+  "limonada-miere": 29.5, "apa-aqua-750": 26.5,
+  "espresso-latte": 22.5, "flat-white": 24, americano: 15, cappuccino: 22.5, "ciocolata-calda": 22,
+  "ursus-tank": 27.5, "kozel-lager": 24, "kozel-dark": 24, pilsner: 31, peroni: 25, "ursus-zero": 22.5,
+  "jack-daniels": 33.5,
+};
+
+const OPREA_SOARE_UNAVAILABLE_ITEMS = new Set(["ursus-nefiltrata"]);
+const sharedMenuItems = URANUS_MENU_ITEMS
+  .filter((menuItem) => !OPREA_SOARE_UNAVAILABLE_ITEMS.has(menuItem.id))
+  .map((menuItem) => ({
+    ...menuItem,
+    id: `${menuItem.id}-oprea-soare`,
+    locationIds: [...U, ...S],
+    priceRon: OPREA_SOARE_PRICE_OVERRIDES[menuItem.id] ?? menuItem.priceRon,
+  }));
+
+const OPREA_SOARE_BREAKFAST: MenuItem[] = [
+  item("soare-sandwich-pui", "Sandwich cu piept de pui", 34, "350 g", "Mic dejun", "Piept de pui la grătar, legume, pâine și parmezan.", { locationIds: S }),
+  item("soare-mic-dejun-vegetarian", "Mic dejun vegetarian", 32, "250 g", "Mic dejun", "Avocado, năut, tofu, hummus, legume și pâine.", { locationIds: S, tags: ["Vegetarian"] }),
+  item("soare-oua-guacamole", "Ouă cu pâine și guacamole", 31, "230 g", "Mic dejun", "Ouă, guacamole, muguri de pin și pâine.", { locationIds: S }),
+  item("soare-oua-somon", "Ouă și somon", 35, "230 g", "Mic dejun", "Ouă poșate, somon afumat, spanac și pâine.", { locationIds: S }),
+  item("soare-oua-omleta", "Ouă ochiuri sau omletă", 34, "400 g", "Mic dejun", "Cu șuncă de Praga, cașcaval, roșii și pâine.", { locationIds: S }),
+];
+
+export const MENU_ITEMS: MenuItem[] = [
+  ...URANUS_MENU_ITEMS,
+  ...sharedMenuItems,
+  ...OPREA_SOARE_BREAKFAST,
+];

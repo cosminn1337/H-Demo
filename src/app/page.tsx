@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  const featuredMenu = MENU_ITEMS.filter((item) => ["Aperitive", "Feluri principale", "Deserturi"].includes(item.category)).slice(0, 4);
+  const featuredMenu = MENU_ITEMS.filter((item) => item.locationIds?.includes("uranus") && ["Aperitive", "Feluri principale", "Deserturi"].includes(item.category)).slice(0, 4);
   const featuredPromotions = PROMOTIONS.filter(
     (promo) => promo.status === "active" || promo.status === "seasonal"
   ).slice(0, 3);
