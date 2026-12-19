@@ -52,37 +52,40 @@ export function MenuExperience({ items }: MenuExperienceProps) {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-[#12261E]/10 bg-white p-5 shadow-sm sm:p-7">
-          <div className="grid gap-7 lg:grid-cols-[0.7fr_1.3fr] lg:items-start">
+        <div className="rounded-2xl border border-[#12261E]/10 bg-white px-5 py-5 shadow-sm sm:px-7">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-800">Pasul 1</p>
-              <h2 className="mt-1 font-serif text-2xl font-semibold">Alege orașul</h2>
-              <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Alege orașul pentru meniu">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-800">Personalizează meniul</p>
+              <h2 className="mt-1 font-serif text-2xl font-semibold text-[#12261E]">Unde vrei să mănânci?</h2>
+            </div>
+            <span className="pb-1 text-xs text-[#12261E]/55">{locations.length} {locations.length === 1 ? "locație" : "locații"} · {city}</span>
+          </div>
+
+          <div className="mt-5 flex flex-col gap-5 border-t border-[#12261E]/10 pt-5 lg:flex-row lg:items-center lg:gap-7">
+            <div className="shrink-0">
+              <span className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.15em] text-[#12261E]/55">Oraș</span>
+              <div className="inline-flex rounded-full bg-[#F5F0E8] p-1" role="group" aria-label="Alege orașul pentru meniu">
                 {CITIES.map((option) => {
                   const active = city === option;
                   return (
-                    <button key={option} type="button" aria-pressed={active} onClick={() => handleCityChange(option)} className={`min-h-11 rounded-full px-5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 ${active ? "bg-[#12261E] text-amber-300" : "border border-[#12261E]/15 bg-[#FAF7F2] text-[#12261E] hover:border-amber-600"}`}>
+                    <button key={option} type="button" aria-pressed={active} onClick={() => handleCityChange(option)} className={`min-h-10 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 ${active ? "bg-[#12261E] text-amber-300 shadow-sm" : "text-[#12261E]/70 hover:text-[#12261E]"}`}>
                       {option}
                     </button>
                   );
                 })}
               </div>
             </div>
-            <div>
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-800">Pasul 2</p>
-                  <h2 className="mt-1 font-serif text-2xl font-semibold">Alege restaurantul</h2>
-                </div>
-                <span className="text-xs text-[#12261E]/60">{locations.length} {locations.length === 1 ? "casă" : "case"} în {city}</span>
-              </div>
-              <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+
+            <div className="hidden h-12 w-px shrink-0 bg-[#12261E]/10 lg:block" />
+
+            <div className="min-w-0 flex-1">
+              <span className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.15em] text-[#12261E]/55">Restaurant</span>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Alege restaurantul pentru meniu">
                 {locations.map((location) => {
                   const active = selectedLocation.id === location.id;
                   return (
-                    <button key={location.id} type="button" aria-pressed={active} onClick={() => setLocationId(location.id)} className={`min-h-[92px] rounded-2xl border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 ${active ? "border-[#12261E] bg-[#12261E] text-white shadow-md" : "border-[#12261E]/10 bg-[#FAF7F2] text-[#12261E] hover:border-amber-600/50"}`}>
-                      <span className={`block text-sm font-semibold ${active ? "text-amber-300" : "text-[#12261E]"}`}>{location.shortName}</span>
-                      <span className={`mt-1.5 block line-clamp-2 text-[11px] leading-4 ${active ? "text-white/75" : "text-[#12261E]/60"}`}>{location.address}</span>
+                    <button key={location.id} type="button" aria-pressed={active} onClick={() => setLocationId(location.id)} className={`min-h-10 rounded-full border px-4 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 ${active ? "border-[#12261E] bg-[#12261E] text-amber-300" : "border-[#12261E]/10 bg-white text-[#12261E]/75 hover:border-amber-600/50 hover:bg-[#FAF7F2]"}`}>
+                      {location.shortName}
                     </button>
                   );
                 })}
