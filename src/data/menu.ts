@@ -1,144 +1,161 @@
-import { CityName, LocationId } from "./locations";
+import type { CityName, LocationId } from "./locations";
 
 export type MenuCategory =
-  | "Aperitive"
-  | "Grătar & Cărnuri"
-  | "Specialități"
-  | "De Post / Vegetarian"
-  | "Deserturi"
-  | "Bere & Băuturi";
+  | "Aperitive" | "Supe" | "Salate" | "Pește" | "Burgeri" | "Feluri principale"
+  | "Vită" | "Pasăre" | "Porc" | "Miel" | "Cârnați" | "Garnituri" | "Pâine"
+  | "Deserturi" | "Bere" | "Cocktailuri" | "Băuturi fără alcool" | "Vinuri" | "Spirtoase" | "Cafea & ceai";
 
 export type DietaryTag = "Recomandarea Bucătarului" | "Picant" | "Vegetarian" | "De Post" | "Pentru 2+ persoane";
 
+export interface MenuPriceOption { label: string; priceRon: number }
 export interface MenuItem {
   id: string;
   name: string;
   description: string;
   priceRon: number;
   weight: string;
+  priceOptions?: MenuPriceOption[];
   category: MenuCategory;
   cities: CityName[];
-  /**
-   * Confirmed restaurant availability. Undefined means the item is still part
-   * of the city-level demo menu and must not be presented as location-verified.
-   */
   locationIds?: LocationId[];
   tags: DietaryTag[];
   allergens: string[];
+  allergenNote?: string;
   beerPairing?: string;
 }
 
 export const MENU_CATEGORIES: MenuCategory[] = [
-  "Aperitive",
-  "Grătar & Cărnuri",
-  "Specialități",
-  "De Post / Vegetarian",
-  "Deserturi",
-  "Bere & Băuturi",
+  "Aperitive", "Supe", "Salate", "Pește", "Burgeri", "Feluri principale", "Vită", "Pasăre", "Porc", "Miel", "Cârnați", "Garnituri", "Pâine", "Deserturi", "Bere", "Cocktailuri", "Băuturi fără alcool", "Vinuri", "Spirtoase", "Cafea & ceai",
 ];
 
+const U = ["uranus"] satisfies LocationId[];
+const B = ["București"] satisfies CityName[];
+const qr = "Ingredientele și alergenii se verifică în QR-ul din restaurant.";
+const tags: DietaryTag[] = [];
+function item(id: string, name: string, priceRon: number, weight: string, category: MenuCategory, description = "", extra: Partial<MenuItem> = {}): MenuItem {
+  return { id, name, priceRon, weight, category, description, cities: B, locationIds: U, tags: [], allergens: [], allergenNote: qr, ...extra };
+}
+
 export const MENU_ITEMS: MenuItem[] = [
-  {
-    id: "platou-berarului",
-    name: "Platoul Berarului",
-    description:
-      "Mici, cârnați de casă, ceafă de porc la grătar, coaste rumenite, cartofi zdrobiți cu usturoi și murături asortate.",
-    priceRon: 149,
-    weight: "1.2 kg",
-    category: "Grătar & Cărnuri",
-    cities: ["București", "Cluj-Napoca"],
-    tags: ["Recomandarea Bucătarului", "Pentru 2+ persoane"],
-    allergens: ["Muștar", "Gluten"],
-    beerPairing: "HB Blondă nefiltrată la halbă (500 ml)",
-  },
-  {
-    id: "mici-casa",
-    name: "Mici de Casă (4 buc.)",
-    description:
-      "Preparat clasic de berărie din amestec de vită și porc, serviți cu muștar de casă și pâine proaspătă de vatră.",
-    priceRon: 38,
-    weight: "280 g",
-    category: "Grătar & Cărnuri",
-    cities: ["București", "Cluj-Napoca"],
-    tags: ["Recomandarea Bucătarului"],
-    allergens: ["Muștar", "Gluten"],
-    beerPairing: "HB Pilsner la draft (400 ml)",
-  },
-  {
-    id: "rata-varza",
-    name: "Pulpă de Rață Confitată",
-    description:
-      "Gătită lent până devine fragedă, servită cu varză călită cu chimen și mămăliguță caldă.",
-    priceRon: 78,
-    weight: "420 g",
-    category: "Specialități",
-    cities: ["București", "Cluj-Napoca"],
-    tags: ["Recomandarea Bucătarului"],
-    allergens: [],
-    beerPairing: "Bere brună arămie (500 ml)",
-  },
-  {
-    id: "zacusca-vinete",
-    name: "Trio de Aperitive Tradiționale",
-    description:
-      "Salată de vinete coapte pe jar, zacuscă de casă și fasole bătută cu ceapă caramelizată, alături de lipie caldă.",
-    priceRon: 44,
-    weight: "350 g",
-    category: "De Post / Vegetarian",
-    cities: ["București", "Cluj-Napoca"],
-    tags: ["Vegetarian", "De Post"],
-    allergens: ["Gluten"],
-    beerPairing: "HB Blondă fără alcool (500 ml)",
-  },
-  {
-    id: "ciorba-ardeal",
-    name: "Ciorbă de Fasole în Pâine",
-    description:
-      "Rețetă tradițională aromată cu afumătură și tarhon, servită în pâine de casă coaptă pe vatră.",
-    priceRon: 36,
-    weight: "450 g",
-    category: "Aperitive",
-    cities: ["Cluj-Napoca", "București"],
-    tags: ["Recomandarea Bucătarului"],
-    allergens: ["Gluten", "Țelină"],
-    beerPairing: "HB Arămie la halbă (400 ml)",
-  },
-  {
-    id: "coaste-picante",
-    name: "Coaste de Porc Glazurate Picante",
-    description:
-      "Marinate în sos de bere brună, miere și fulgi de ardei iute, cu cartofi wedges și sos usturoiat.",
-    priceRon: 72,
-    weight: "550 g",
-    category: "Grătar & Cărnuri",
-    cities: ["București"],
-    tags: ["Picant"],
-    allergens: ["Gluten", "Lactoză"],
-    beerPairing: "IPA artizanală (330 ml)",
-  },
-  {
-    id: "papanasi",
-    name: "Papanași Fierți & Prăjiți cu Smântână",
-    description:
-      "Serviți calzi cu smântână grasă de casă și dulceață de afine sau vișine.",
-    priceRon: 34,
-    weight: "280 g",
-    category: "Deserturi",
-    cities: ["București", "Cluj-Napoca"],
-    tags: ["Vegetarian", "Recomandarea Bucătarului"],
-    allergens: ["Gluten", "Lactoză", "Ouă"],
-    beerPairing: "Stout cu note de cacao (330 ml)",
-  },
-  {
-    id: "hb-blonda-draft",
-    name: "Bere HB Blondă la Halbă",
-    description:
-      "Bere proaspătă, echilibrată, cu spumă cremoasă și note ușoare de malț și hamei.",
-    priceRon: 19,
-    weight: "500 ml",
-    category: "Bere & Băuturi",
-    cities: ["București", "Cluj-Napoca"],
-    tags: ["Vegetarian", "De Post"],
-    allergens: ["Gluten"],
-  },
+  item("icre-crap", "Icre de crap cu mix de măsline", 32, "100 g / 40 g", "Aperitive"),
+  item("gustare-vegetariana", "Gustare vegetariană", 52, "300 g", "Aperitive", "Zacuscă, salată de vinete și fasole bătută.", { tags: ["Vegetarian"] }),
+  item("fasole-batuta", "Fasole bătută zen", 25, "200 g", "Aperitive", "Servită cu tartar de gogonele.", { tags: ["De Post"] }),
+  item("salata-vinete", "Salată de vinete RHB", 34, "230 g", "Aperitive", "Vinete coapte pe jar cu ardei copt și tahini."),
+  item("bulz-montan", "Bulz montan", 35, "370 g", "Aperitive", "Bulz crocant cu cârnăciori, mirodenii și brânză de burduf."),
+  item("branzeturi-mezeluri", "Brânzeturi și mezeluri", 99, "400 g", "Aperitive", "Selecție de brânzeturi, mezeluri și măsline.", { tags: ["Pentru 2+ persoane"] }),
+  item("hummus", "Special Hummus", 39, "200 g", "Aperitive", "Hummus cu ciuperci crocante și roșii prospete.", { tags: ["De Post"] }),
+  item("branza-crocanta", "Brânză crocantă", 35, "250 g", "Aperitive"),
+  item("antreuri-calde", "Antreuri calde de sufragerie", 99, "465 g", "Aperitive", "Bulete de cașcaval, chifteluțe, ciuperci umplute și murături.", { tags: ["Pentru 2+ persoane"] }),
+  item("sferrate", "ȘfeRățee®", 44, "150 g", "Aperitive", "Bulete crocante din carne de rață cu cremă de brânză și rodie."),
+  item("adevaratul-cascaval", "Adevăratul Cașcaval", 39, "200 g", "Aperitive"),
+  item("metru-carnati", "Metru de cărnăți", 198, "1,67 kg", "Feluri principale", "4 tipuri de cârnați, murături și salată de sfeclă.", { tags: ["Pentru 2+ persoane"] }),
+  item("metru-mici", "Metru de mici", 234, "2,37 kg", "Feluri principale", "Mici cu cartofi prăjiți, murături și hrean.", { tags: ["Pentru 2+ persoane"] }),
+  item("metru-porc", "Metru de porc", 244, "2,17 kg", "Feluri principale", "Coaste, ceafă, cârnați, ciolan și garnituri.", { tags: ["Pentru 2+ persoane"] }),
+  item("ciorba-taraneasca", "Ciorbă țărănească de porc", 31, "70 g / 350 g", "Supe"),
+  item("bors-cocos", "Borș de cocoș autentic", 35, "40 g / 350 g", "Supe"),
+  item("ciorba-burta", "Ciorbă de burtă", 41, "70 g / 350 g", "Supe"),
+  item("supa-gulas", "Supă Gulaș", 39, "350 g", "Supe", "Rețeta originală Becker Bräu din 1996."),
+  item("supa-crema-legume", "Supă cremă de legume", 28.5, "350 g", "Supe", "Preparată din legume de sezon.", { tags: ["Vegetarian"] }),
+  item("salata-avocado", "Salată cu avocado", 46, "300 g", "Salate"),
+  item("salata-camembert", "Salată cu Camembert crocant", 46, "226 g", "Salate"),
+  item("salata-greceasca", "Salată grecească", 47, "520 g", "Salate", "Roșii, castraveți, ardei, măsline, ceapă roșie și feta."),
+  item("salata-rata", "Salată cu rață", 55, "248 g", "Salate"),
+  item("dorada", "File de doradă pus pe jar", 72, "140 g", "Pește"),
+  item("pastrav", "Păstrăv franțuzesc", 68, "295 g", "Pește", "Cu risotto de țelină și sos lemon butter."),
+  item("somon", "Rondele de somon fripte", 80, "220 g", "Pește"),
+  item("saramura-crap", "Saramură de crap", 72, "700 g", "Pește", "Cu mămăligă."),
+  item("burger-wagyu", "Burger Wagyu", 89, "500 g", "Burgeri", "Cu sos special, brânză Cheddar, cartofi prăjiți și salată Coleslaw."),
+  item("smash-burger", "Smash Burger", 75, "550 g", "Burgeri", "Black Angus, Cheddar, castraveți murați, sos special și Coleslaw."),
+  item("burger-avocado", "Burger cu avocado", 57, "455 g", "Burgeri", "Cu sos chili și cartofi prăjiți.", { tags: ["Picant"] }),
+  item("sarmale", "Sarmale", 75, "250 g / 250 g", "Feluri principale", "Cu ardei iute și mămăligă."),
+  item("cartofi-nu-ma-uita", "Cartofi «Nu mă uita»", 46, "450 g", "Feluri principale", "Cartofi copți cu unt și brânză, smântână și ceapă verde."),
+  item("ciulama", "Ciulama", 49.5, "150 g / 200 g / 300 g", "Feluri principale", "Rețeta casei cu pui, ciuperci și mămăligă."),
+  item("snitel-pui", "Șnițel de pui", 44, "190 g", "Pasăre"),
+  item("tigaie-picanta", "Tigaie picantă", 53, "240 g", "Feluri principale", "Ceafă de porc, piept de pui și carne de vită cu legume.", { tags: ["Picant"] }),
+  item("platou-carne-co", "Platou Carne & Co.", 102, "940 g", "Feluri principale", "Piept de pui, ceafă de porc, pulpă de curcan, mici și cârnați.", { tags: ["Pentru 2+ persoane"] }),
+  item("platou-gloria", "Platou Gloria Berii", 110, "860 g", "Feluri principale", "Cârnați, mici, crispy de pui și cartofi prăjiți.", { tags: ["Pentru 2+ persoane"] }),
+  item("antricot-angus", "Antricot Angus de Uruguay", 171, "200 g", "Vită"),
+  item("coaste-vita", "Coaste de vită", 132, "330 g", "Vită"),
+  item("snitel-vita", "Șnițel din vrăbioară de vită", 63, "205 g", "Vită"),
+  item("rasol-vitel", "Rasol de vițel", 91, "400 g", "Vită"),
+  item("aripioare", "Aripioare de pui crocante", 54, "450 g", "Pasăre", "Cu sos de usturoi și iaurt, servite cu cartofi prăjiți."),
+  item("pulpa-rata-1", "Pulpe de rață · Volumul 1", 104, "540 g", "Pasăre", "Gătite la cuptor, cu varză călită."),
+  item("pulpa-rata-2", "Pulpe de rață · Volumul 2", 75, "350 g", "Pasăre", "Cu piure cu trufe și sos de rodie."),
+  item("pulpa-curcan", "Pulpă de curcan", 46, "160 g", "Pasăre", "Marinată și gătită la grătar."),
+  item("piept-pui", "Piept de pui", 43, "140 g", "Pasăre", "La grătar, asezonat."),
+  item("ciolan-porc", "Ciolan de porc", 184, "1,55 kg", "Porc", "Cu varză călită, hrean și mămăligă."),
+  item("coaste-bbq", "Coastele BBQ", 107, "710 g", "Porc", "Cu sos BBQ făcut în casă și cartofi prăjiți."),
+  item("ceafa-porc", "Ceafă de porc pe jar", 45.5, "160 g", "Porc"),
+  item("friptura-berarului", "Friptura Berarului", 82, "700 g", "Porc", "Cu cartofi cu rozmarin și salată de varză albă."),
+  item("carnea-garnita", "Carnea la găniță", 92, "650 g", "Porc", "Carne și cârnați de porc păstrate în untură."),
+  item("obraz-porc", "Obraz de porc confiat", 98, "420 g", "Porc", "Cu piure de cartofi cu trufe și bacon."),
+  item("creier-porc", "Creier de porc pane", 49.5, "315 g", "Porc"),
+  item("cotlet-berbecut", "Cotlet de berbecuț", 105, "410 g", "Miel", "Cu mămăligă, parmezan și bacon."),
+  item("pastrama-oaie", "Pastramă de oaie la tigaie", 77, "450 g", "Miel", "Cu vin și usturoi, servită cu mămăligă."),
+  item("carnati-plescoi", "Cârnați de Pleșcoi", 44, "130 g", "Cârnați"),
+  item("carnati-sibieni", "Cârnați sibieni", 40.5, "180 g", "Cârnați"),
+  item("carnati-kasekrainer", "Cârnați Kăsekrainer", 47, "180 g", "Cârnați"),
+  item("piure", "Piure de cartofi", 20.5, "250 g", "Garnituri", "Preparat din cartofi proaspeți.", { tags: ["Vegetarian"] }),
+  item("orez-legume", "Orez cu legume", 18, "250 g", "Garnituri", "Preparat din legume proaspete.", { tags: ["Vegetarian"] }),
+  item("mamaliga", "Mămăligă", 9.5, "300 g", "Garnituri", "Preparată din mălai.", { tags: ["De Post"] }),
+  item("ciuperci-sote", "Ciuperci sote", 25, "200 g", "Garnituri", "Preparat din legume proaspete.", { tags: ["Vegetarian"] }),
+  item("cartofi-prajiti", "Cartofi prăjiți proaspeți", 20, "200 g", "Garnituri", "Preparat din cartofi proaspeți.", { tags: ["De Post"] }),
+  item("cartofi-rozmarin", "Cartofi cu rozmarin", 19.5, "200 g", "Garnituri", "Preparat din cartofi proaspeți.", { tags: ["De Post"] }),
+  item("varza-calita", "Varză călită", 21, "250 g", "Garnituri", "Preparat din legume proaspete.", { tags: ["De Post"] }),
+  item("radacinoase", "Rădăcinoase", 21.5, "250 g", "Garnituri", "Morcovi, sfeclă, păstârnac și țelină.", { tags: ["De Post"] }),
+  item("sparanghel", "Sparanghel tras în unt", 43, "100 g", "Garnituri"),
+  item("salata-sfecla", "Salată de sfeclă roșie", 18, "210 g", "Garnituri", "Preparat din legume proaspete.", { tags: ["De Post"] }),
+  item("salata-asortata", "Salată asortată", 18, "200 g", "Garnituri", "Preparat din legume proaspete.", { tags: ["De Post"] }),
+  item("ardei-copti", "Ardei copți în casă", 29, "150 g", "Garnituri", "Preparat din legume proaspete.", { tags: ["De Post"] }),
+  item("salata-varza", "Salată de varză", 15.5, "150 g", "Garnituri", "Preparat din legume proaspete.", { tags: ["De Post"] }),
+  item("muraturi", "Murături asortate", 17.5, "200 g", "Garnituri", "Preparat din legume proaspete.", { tags: ["De Post"] }),
+  item("paine-mare", "Pâine mare", 19, "400 g", "Pâine"),
+  item("paine-mica", "Pâine mică", 10, "200 g", "Pâine"),
+  item("papanasi", "Papanași", 51, "400 g", "Deserturi", "Specialitatea noastră cu smântână și dulceață de casă."),
+  item("tort-mere", "Tort de mere", 39, "320 g", "Deserturi", "Cu vanilie și pecan."),
+  item("cheesecake", "Cheesecake", 42, "200 g", "Deserturi", "Cu fructe de pădure și înghețată."),
+  item("profiterol", "Profiterol", 48, "350 g", "Deserturi", "Rețetă din 1932."),
+  item("inghetata", "Înghețată asortată", 38, "180 g", "Deserturi", "Înghețată artizanală, realizată în laboratorul nostru."),
+  item("crumble-prune", "Crumble de prune", 47, "400 g", "Deserturi", "Cu înghețată de vanilie și sos de vanilie."),
+  item("tort-joffre", "Tort Joffre 2.0", 40, "190 g", "Deserturi", "Ciocolată, rom și portocală."),
+  item("crepes-suzette", "Crêpes Suzette au Grand Marnier", 52, "190 g", "Deserturi", "Rețetă tradițională franțuzească."),
+  item("hocus-pocus", "Hocus Pocus", 49, "200 g", "Deserturi", "Desert de mango fără zahăr adăugat."),
+  item("aperol-spritz", "Aperol Spritz", 47, "180 ml", "Cocktailuri"),
+  item("sarti-spritz", "Sarti Spritz", 49, "180 ml", "Cocktailuri"),
+  item("campari-spritz", "Campari Spritz", 45, "180 ml", "Cocktailuri"),
+  item("crodino", "Crodino", 38, "180 ml", "Cocktailuri", "Aperitiv nealcoolic."),
+  item("cuba-libre", "Cuba Libre", 40, "240 ml", "Cocktailuri"),
+  item("mojito", "Mojito", 41.5, "180 ml", "Cocktailuri"),
+  item("hugo", "Hugo", 42, "250 ml", "Cocktailuri"),
+  item("negroni", "Negroni", 42, "75 ml", "Cocktailuri"),
+  item("limonada-miere", "Limonadă cu miere", 29.5, "400 ml", "Băuturi fără alcool"),
+  item("limonada-catina", "Limonadă de cătină", 32.5, "400 ml", "Băuturi fără alcool"),
+  item("limonada-zmeura", "Citronadă cu zmeură", 32.5, "400 ml", "Băuturi fără alcool"),
+  item("limonada-mango", "Limonadă cu mango", 32.5, "400 ml", "Băuturi fără alcool"),
+  item("ice-tea", "Ice Tea artizanal", 26, "400 ml", "Băuturi fără alcool"),
+  item("virgin-mojito", "Virgin Mojito", 27, "250 ml", "Băuturi fără alcool"),
+  item("pepsi", "Pepsi Cola", 17.5, "250 ml", "Băuturi fără alcool"),
+  item("apa-aqua", "Aqua Carpatica plată / minerală", 16, "330 ml", "Băuturi fără alcool"),
+  item("red-bull", "Red Bull", 26, "250 ml", "Băuturi fără alcool"),
+  item("ursus-tank", "Ursus la Tank", 27, "500 ml", "Bere"),
+  item("ursus-nefiltrata", "Ursus nefiltrată de grâu", 28, "400 ml", "Bere"),
+  item("kozel-lager", "Kozel Lager Premium", 23.5, "500 ml", "Bere"),
+  item("kozel-dark", "Kozel Dark", 23.5, "500 ml", "Bere"),
+  item("pilsner", "Pilsner Urquell", 30.5, "500 ml", "Bere"),
+  item("peroni", "Peroni Nastro Azzurro", 24, "330 ml", "Bere"),
+  item("ursus-zero", "Ursus Premium 0.0", 22, "330 ml", "Bere"),
+  item("azuga-helles", "Azuga Helles", 29.5, "500 ml", "Bere"),
+  item("vinuri-pahar", "Vinuri la pahar", 19.5, "150 ml", "Vinuri", "Selecții disponibile în funcție de soi.", { priceOptions: [{ label: "150 ml", priceRon: 19.5 }, { label: "750 ml", priceRon: 85 }] }),
+  item("prosecco", "Prosecco Extra Dry", 22, "125 ml", "Vinuri", "Serena, Veneto, Italia.", { priceOptions: [{ label: "125 ml", priceRon: 22 }, { label: "750 ml", priceRon: 120 }] }),
+  item("negru-purcari", "Negru de Purcari", 255, "750 ml", "Vinuri"),
+  item("espresso", "Espresso", 16.5, "", "Cafea & ceai"),
+  item("cappuccino", "Cappuccino", 22, "", "Cafea & ceai"),
+  item("ceai", "Ceai Julius Meinl Bio", 25, "500 ml", "Cafea & ceai", "Selecție de infuzii."),
+  item("palinca-prune", "Pălincă de prune Bran", 26, "40 ml", "Spirtoase"),
+  item("tuica-bran", "Țuică Bran", 24, "40 ml", "Spirtoase"),
+  item("vodka-absolut", "Vodka Absolut", 25, "40 ml", "Spirtoase"),
+  item("jack-daniels", "Jack Daniel’s", 32.5, "40 ml", "Spirtoase"),
 ];
+
+// Re-exported for consumers that need a shared empty tag collection.
+export { tags as EMPTY_MENU_TAGS };

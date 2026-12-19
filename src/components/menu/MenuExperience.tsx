@@ -110,6 +110,11 @@ export function MenuExperience({ items }: MenuExperienceProps) {
             <p><strong>Meniu demonstrativ.</strong> Aceste preparate sunt încă grupate după oraș. Disponibilitatea și prețurile pentru {selectedLocation.shortName} vor fi confirmate când introducem meniul acestei locații.</p>
           </div>
         )}
+        {locationItems.length === 0 && (
+          <div className="mb-6 rounded-2xl border border-[#12261E]/10 bg-white px-5 py-4 text-sm leading-6 text-[#12261E]/70">
+            Meniul pentru această locație nu a fost încă adăugat. Alege Uranus pentru a consulta meniul disponibil acum.
+          </div>
+        )}
         <MenuExplorer key={selectedLocation.id} items={locationItems} locationId={selectedLocation.id} locationName={selectedLocation.shortName} />
       </section>
     </div>

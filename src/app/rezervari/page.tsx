@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import Link from "next/link";
+import { Suspense } from "react";
 import { LOCATIONS, type LocationId } from "@/data/locations";
 import { MENU_ITEMS } from "@/data/menu";
 import { ReservationModal } from "@/components/booking/ReservationModal";
@@ -10,14 +12,23 @@ export const metadata: Metadata = {
     "Rezervă o masă în cele 4 locații Hanu' Berarilor (Uranus, Casa Oprea Soare, Casa Elena Lupescu, Palatul Mikes Cluj) cu validare automată a programului.",
 };
 
-export default async function ReservationsPage({
-  searchParams,
-}: {
+type ReservationsPageProps = {
   searchParams: Promise<{ locatie?: string | string[]; preparate?: string | string[] }>;
-}) {
+};
+
+export default function ReservationsPage(props: ReservationsPageProps) {
+  return (
+    <Suspense fallback={<ReservationsLoading />}>
+      <ReservationsContent {...props} />
+    </Suspense>
+  );
+}
+
+async function ReservationsContent({ searchParams }: ReservationsPageProps) {
   const params = await searchParams;
   const requestedLocationId = Array.isArray(params.locatie) ? params.locatie[0] : params.locatie;
   const initialLocationId: LocationId = LOCATIONS.find((location) => location.id === requestedLocationId)?.id ?? "uranus";
+  await io();
   const minimumDate = new Date().toISOString().slice(0, 10);
   const requestedItemIds = Array.isArray(params.preparate) ? params.preparate.join(",").split(",") : (params.preparate ?? "").split(",");
   const initialNotes = MENU_ITEMS
@@ -102,6 +113,15 @@ export default async function ReservationsPage({
           </div>
         </aside>
       </div>
+    </div>
+  );
+}
+
+function ReservationsLoading() {
+  return (
+    <div className="mx-auto min-h-[50vh] max-w-7xl px-4 py-12 sm:px-6 lg:px-8" aria-live="polite">
+      <div className="h-10 w-72 animate-pulse rounded-lg bg-[#12261E]/10" />
+      <div className="mt-8 h-96 animate-pulse rounded-2xl bg-white" />
     </div>
   );
 }

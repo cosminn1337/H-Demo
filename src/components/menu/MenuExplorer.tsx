@@ -27,13 +27,8 @@ const DIETARY_TAGS: DietaryTag[] = [
 export function MenuExplorer({ items, locationId, locationName }: MenuExplorerProps) {
   const [categoryFilter, setCategoryFilter] = useState<"all" | MenuCategory>("all");
   const [tagFilter, setTagFilter] = useState<"all" | DietaryTag>("all");
-  const [allergenFilter, setAllergenFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const allergenOptions = useMemo(
-    () => [...new Set(items.flatMap((item) => item.allergens))].sort((a, b) => a.localeCompare(b, "ro")),
-    [items]
-  );
 
   const filteredItems = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -43,9 +38,6 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
         return false;
       }
       if (tagFilter !== "all" && !item.tags.includes(tagFilter)) {
-        return false;
-      }
-      if (allergenFilter !== "all" && !item.allergens.includes(allergenFilter)) {
         return false;
       }
       if (normalizedQuery.length > 0) {
@@ -64,7 +56,7 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
       }
       return true;
     });
-  }, [items, categoryFilter, tagFilter, allergenFilter, searchQuery]);
+  }, [items, categoryFilter, tagFilter, searchQuery]);
 
   const selectedItems = useMemo(
     () => items.filter((item) => selectedIds.includes(item.id)),
@@ -85,7 +77,6 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
   const resetFilters = () => {
     setCategoryFilter("all");
     setTagFilter("all");
-    setAllergenFilter("all");
     setSearchQuery("");
   };
 
@@ -100,27 +91,23 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
           {/* Căutare */}
           <div className="lg:col-span-5">
             <label htmlFor="menu-search" className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/75">
-              Caută preparat, bere sau alergen
+              Caută în meniu
             </label>
             <input
               id="menu-search"
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ex: mici, rață, draft, gluten..."
+              placeholder="ex: mici, rață, bere, papanași..."
               className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-4 py-2.5 text-sm text-[#12261E] placeholder:text-[#12261E]/45 focus:border-amber-600 focus:outline-none"
             />
           </div>
 
           {/* Filtru alergeni */}
           <div className="lg:col-span-4">
-            <label htmlFor="menu-allergen" className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/75">
-              Alergen
-            </label>
-            <select id="menu-allergen" value={allergenFilter} onChange={(event) => setAllergenFilter(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-3.5 text-xs text-[#12261E] focus:border-amber-600 focus:outline-none">
-              <option value="all">Toți alergenii</option>
-              {allergenOptions.map((allergen) => <option key={allergen} value={allergen}>{allergen}</option>)}
-            </select>
+            <p className="text-xs leading-5 text-[#12261E]/65">
+              Pentru ingrediente și alergeni, scanează QR-ul disponibil în restaurant.
+            </p>
           </div>
 
           {/* Reset */}
@@ -279,7 +266,7 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-700">
-                          {item.category} · {item.weight}
+                          {item.category}{item.weight ? ` · ${item.weight}` : ""}
                         </span>
                         <h3 className="mt-1 font-serif text-xl font-semibold text-[#12261E]">
                           {item.name}
@@ -295,6 +282,12 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
                     <p className="mt-3 text-sm leading-relaxed text-[#12261E]/80">
                       {item.description}
                     </p>
+
+                    {item.priceOptions && (
+                      <p className="mt-2 text-xs text-[#12261E]/65">
+                        {item.priceOptions.map((option) => `${option.label}: ${option.priceRon} lei`).join(" · ")}
+                      </p>
+                    )}
 
                     {/* Tag-uri */}
                     <div className="mt-4 flex flex-wrap gap-1.5">
@@ -322,8 +315,8 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
 
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#12261E]/10 pt-4 text-xs">
                     <div className="text-[#12261E]/65">
-                      <span className="font-semibold text-[#12261E]">Alergeni: </span>
-                      {item.allergens.length > 0 ? item.allergens.join(", ") : "Fără alergeni declarați"}
+              <span className="font-semibold text-[#12261E]">Alergeni: </span>
+                      {item.allergens.length > 0 ? item.allergens.join(", ") : (item.allergenNote ?? "Verifică informațiile direct la restaurant.")}
                     </div>
 
                     <button

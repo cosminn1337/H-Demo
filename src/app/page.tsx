@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  const featuredMenu = MENU_ITEMS.filter((item) => item.beerPairing).slice(0, 4);
+  const featuredMenu = MENU_ITEMS.filter((item) => ["Aperitive", "Feluri principale", "Deserturi"].includes(item.category)).slice(0, 4);
   const featuredPromotions = PROMOTIONS.filter(
     (promo) => promo.status === "active" || promo.status === "seasonal"
   ).slice(0, 3);
@@ -106,15 +106,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. Highlights din meniu cu pairing */}
+      {/* 3. Highlights din meniul Uranus */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">
-              Din bucătărie &amp; din tanc
+              Din bucătăria Uranus
             </p>
             <h2 className="mt-1 font-serif text-3xl font-semibold text-[#12261E] sm:text-4xl">
-              Preparate emblematice &amp; pairing de bere
+              Câteva gusturi de la han
             </h2>
           </div>
           <Link
@@ -152,7 +152,7 @@ export default function HomePage() {
 
               {item.beerPairing && (
                 <div className="mt-4 rounded-xl border border-amber-500/25 bg-[#FAF7F2] px-4 py-2.5 text-xs text-[#12261E]">
-                  <span className="font-semibold text-amber-800">Pairing: </span>
+                  <span className="font-semibold text-amber-800">Recomandare: </span>
                   {item.beerPairing}
                 </div>
               )}
