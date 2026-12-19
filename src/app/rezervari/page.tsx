@@ -17,6 +17,7 @@ export default async function ReservationsPage({
   const params = await searchParams;
   const requestedLocationId = Array.isArray(params.locatie) ? params.locatie[0] : params.locatie;
   const initialLocationId: LocationId = LOCATIONS.find((location) => location.id === requestedLocationId)?.id ?? "uranus";
+  const minimumDate = new Date().toISOString().slice(0, 10);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -45,7 +46,7 @@ export default async function ReservationsPage({
 
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
         <div className="lg:col-span-7">
-          <ReservationModal initialLocationId={initialLocationId} />
+          <ReservationModal initialLocationId={initialLocationId} minimumDate={minimumDate} />
         </div>
 
         <aside className="space-y-4 lg:col-span-5">

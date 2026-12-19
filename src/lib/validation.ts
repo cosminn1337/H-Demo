@@ -45,6 +45,7 @@ export function validateReservationInput(input: {
   fullName: string;
   email: string;
   phone: string;
+  todayIso: string;
 }): ReservationValidationResult {
   const errors: string[] = [];
   const holiday = getHolidayInfoForDate(input.date, input.location);
@@ -71,7 +72,7 @@ export function validateReservationInput(input: {
   const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(input.date)
     ? Date.parse(`${input.date}T00:00:00Z`)
     : Number.NaN;
-  if (!Number.isFinite(parsedDate) || input.date < new Date().toISOString().slice(0, 10)) {
+  if (!Number.isFinite(parsedDate) || input.date < input.todayIso) {
     errors.push("Alege o dată validă, începând de astăzi.");
   }
 

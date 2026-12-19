@@ -16,19 +16,19 @@ import {
 
 interface ReservationModalProps {
   initialLocationId?: LocationId;
+  minimumDate: string;
   onClose?: () => void;
   compact?: boolean;
 }
 
-const DEFAULT_DATE = new Date().toISOString().slice(0, 10);
-
 export function ReservationModal({
   initialLocationId = "uranus",
+  minimumDate,
   onClose,
   compact = false,
 }: ReservationModalProps) {
   const [locationId, setLocationId] = useState<LocationId>(initialLocationId);
-  const [date, setDate] = useState<string>(DEFAULT_DATE);
+  const [date, setDate] = useState<string>(minimumDate);
   const [time, setTime] = useState<string>(() => getLocationById(initialLocationId).hours.open);
   const [guests, setGuests] = useState<number>(4);
   const [zone, setZone] = useState<DiningZone>("Salon");
@@ -61,8 +61,9 @@ export function ReservationModal({
         fullName,
         email,
         phone,
+        todayIso: minimumDate,
       }),
-    [location, date, time, guests, fullName, email, phone]
+    [location, date, time, guests, fullName, email, phone, minimumDate]
   );
 
   const mailtoHref = useMemo(() => {
@@ -258,7 +259,7 @@ export function ReservationModal({
               id="res-date"
               type="date"
               value={date}
-              min={DEFAULT_DATE}
+              min={minimumDate}
               required
               onChange={(e) => {
                 handleDateChange(e.target.value);

@@ -102,7 +102,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#FAF7F2]/60 sm:flex-row">
-          <p>© {new Date().getFullYear()} Hanu&apos; Berarilor · Prototip tehnic Next.js + TypeScript.</p>
+          <p>© 2026 Hanu&apos; Berarilor · Prototip tehnic Next.js + TypeScript.</p>
           <p>Termeni · Cookies · Confidențialitate · Sustenabilitate</p>
         </div>
       </div>
