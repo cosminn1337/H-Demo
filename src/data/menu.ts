@@ -19,7 +19,8 @@ export interface MenuItem {
   cities: CityName[];
   locationIds?: LocationId[];
   tags: DietaryTag[];
-  allergens: string[];
+  /** null means the source menu does not provide a verified allergen list. */
+  allergens: string[] | null;
   allergenNote?: string;
   beerPairing?: string;
 }
@@ -35,7 +36,7 @@ const M = ["palatul-mikes"] satisfies LocationId[];
 const B = ["București"] satisfies CityName[];
 const qr = "Ingredientele și alergenii se verifică în QR-ul din restaurant.";
 function item(id: string, name: string, priceRon: number, weight: string, category: MenuCategory, description = "", extra: Partial<MenuItem> = {}): MenuItem {
-  return { id, name, priceRon, weight, category, description, cities: B, locationIds: U, tags: [], allergens: [], allergenNote: qr, ...extra };
+  return { id, name, priceRon, weight, category, description, cities: B, locationIds: U, tags: [], allergens: null, allergenNote: qr, ...extra };
 }
 
 const URANUS_MENU_ITEMS: MenuItem[] = [
@@ -45,13 +46,13 @@ const URANUS_MENU_ITEMS: MenuItem[] = [
   item("salata-vinete", "Salată de vinete RHB", 34, "230 g", "Aperitive", "Vinete coapte pe jar cu ardei copt și tahini."),
   item("bulz-montan", "Bulz montan", 35, "370 g", "Aperitive", "Bulz crocant cu cârnăciori, mirodenii și brânză de burduf."),
   item("branzeturi-mezeluri", "Brânzeturi și mezeluri", 99, "400 g", "Aperitive", "Selecție de brânzeturi, mezeluri și măsline.", { tags: ["Pentru 2+ persoane"] }),
-  item("hummus", "Special Hummus", 39, "200 g", "Aperitive", "Hummus cu ciuperci crocante și roșii prospete.", { tags: ["De Post"] }),
+  item("hummus", "Special Hummus", 39, "200 g", "Aperitive", "Hummus cu ciuperci crocante și roșii proaspete.", { tags: ["De Post"] }),
   item("branza-crocanta", "Brânză crocantă", 35, "250 g", "Aperitive"),
   item("antreuri-calde", "Antreuri calde de sufragerie", 99, "465 g", "Aperitive", "Bulete de cașcaval, chifteluțe, ciuperci umplute și murături.", { tags: ["Pentru 2+ persoane"] }),
   item("sferrate", "ȘfeRățee®", 44, "150 g", "Aperitive", "Bulete crocante din carne de rață cu cremă de brânză și rodie."),
   item("adevaratul-cascaval", "Adevăratul Cașcaval", 39, "200 g", "Aperitive"),
-  item("metru-carnati", "Metru de cărnăți", 198, "1,67 kg", "Feluri principale", "4 tipuri de cârnați, murături și salată de sfeclă.", { tags: ["Pentru 2+ persoane"] }),
-  item("metru-mici", "Metru de mici", 234, "2,37 kg", "Feluri principale", "Mici cu cartofi prăjiți, murături și hrean.", { tags: ["Pentru 2+ persoane"] }),
+  item("metru-carnati", "Metru de cârnați", 198, "1,67 kg", "Feluri principale", "4 tipuri de cârnați, murături și salată de sfeclă.", { tags: ["Pentru 2+ persoane"] }),
+  item("metru-mici", "Metru de mici", 234, "2,37 kg", "Feluri principale", "Mici cu cartofi prăjiți, murături și hrean.", { tags: ["Pentru 2+ persoane", "Recomandarea Bucătarului"], beerPairing: "Ursus Premium la halbă — lager echilibrat, potrivit cu micii rumeniți." }),
   item("metru-porc", "Metru de porc", 244, "2,17 kg", "Feluri principale", "Coaste, ceafă, cârnați, ciolan și garnituri.", { tags: ["Pentru 2+ persoane"] }),
   item("ciorba-taraneasca", "Ciorbă țărănească de porc", 31, "70 g / 350 g", "Supe"),
   item("bors-cocos", "Borș de cocoș autentic", 35, "40 g / 350 g", "Supe"),
@@ -66,10 +67,10 @@ const URANUS_MENU_ITEMS: MenuItem[] = [
   item("pastrav", "Păstrăv franțuzesc", 68, "295 g", "Pește", "Cu risotto de țelină și sos lemon butter."),
   item("somon", "Rondele de somon fripte", 80, "220 g", "Pește"),
   item("saramura-crap", "Saramură de crap", 72, "700 g", "Pește", "Cu mămăligă."),
-  item("burger-wagyu", "Burger Wagyu", 89, "500 g", "Burgeri", "Cu sos special, brânză Cheddar, cartofi prăjiți și salată Coleslaw."),
+  item("burger-wagyu", "Burger Wagyu", 89, "500 g", "Burgeri", "Cu sos special, brânză Cheddar, cartofi prăjiți și salată Coleslaw.", { beerPairing: "Peroni Nastro Azzurro — lager lejer, cu final curat." }),
   item("smash-burger", "Smash Burger", 75, "550 g", "Burgeri", "Black Angus, Cheddar, castraveți murați, sos special și Coleslaw."),
   item("burger-avocado", "Burger cu avocado", 57, "455 g", "Burgeri", "Cu sos chili și cartofi prăjiți.", { tags: ["Picant"] }),
-  item("sarmale", "Sarmale", 75, "250 g / 250 g", "Feluri principale", "Cu ardei iute și mămăligă."),
+  item("sarmale", "Sarmale", 75, "250 g / 250 g", "Feluri principale", "Cu ardei iute și mămăligă.", { tags: ["Recomandarea Bucătarului"], beerPairing: "Kozel Dark — notele discrete de malț completează gustul mămăligii." }),
   item("cartofi-nu-ma-uita", "Cartofi «Nu mă uita»", 46, "450 g", "Feluri principale", "Cartofi copți cu unt și brânză, smântână și ceapă verde."),
   item("ciulama", "Ciulama", 49.5, "150 g / 200 g / 300 g", "Feluri principale", "Rețeta casei cu pui, ciuperci și mămăligă."),
   item("snitel-pui", "Șnițel de pui", 44, "190 g", "Pasăre"),
@@ -87,11 +88,11 @@ const URANUS_MENU_ITEMS: MenuItem[] = [
   item("pulpa-rata-2", "Pulpe de rață · Volumul 2", 75, "350 g", "Pasăre", "Cu piure cu trufe și sos de rodie."),
   item("pulpa-curcan", "Pulpă de curcan", 46, "160 g", "Pasăre", "Marinată și gătită la grătar."),
   item("piept-pui", "Piept de pui", 43, "140 g", "Pasăre", "La grătar, asezonat."),
-  item("ciolan-porc", "Ciolan de porc", 184, "1,55 kg", "Porc", "Cu varză călită, hrean și mămăligă."),
+  item("ciolan-porc", "Ciolan de porc", 184, "1,55 kg", "Porc", "Cu varză călită, hrean și mămăligă.", { beerPairing: "Ursus Black — bere brună cu note de malț prăjit." }),
   item("coaste-bbq", "Coastele BBQ", 107, "710 g", "Porc", "Cu sos BBQ făcut în casă și cartofi prăjiți."),
   item("ceafa-porc", "Ceafă de porc pe jar", 45.5, "160 g", "Porc"),
   item("friptura-berarului", "Friptura Berarului", 82, "700 g", "Porc", "Cu cartofi cu rozmarin și salată de varză albă."),
-  item("carnea-garnita", "Carnea la găniță", 92, "650 g", "Porc", "Carne și cârnați de porc păstrate în untură."),
+  item("carnea-garnita", "Carnea la garniță", 92, "650 g", "Porc", "Carne și cârnați de porc păstrate în untură."),
   item("obraz-porc", "Obraz de porc confiat", 98, "420 g", "Porc", "Cu piure de cartofi cu trufe și bacon."),
   item("creier-porc", "Creier de porc pane", 49.5, "315 g", "Porc"),
   item("cotlet-berbecut", "Cotlet de berbecuț", 105, "410 g", "Miel", "Cu mămăligă, parmezan și bacon."),
@@ -172,9 +173,9 @@ const OPREA_SOARE_PRICE_OVERRIDES: Record<string, number> = {
   "ciuperci-sote": 26, "cartofi-prajiti": 20.5, "cartofi-rozmarin": 20.5, "varza-calita": 22,
   radacinoase: 22, "salata-sfecla": 18.5, "salata-asortata": 18.5, "ardei-copti": 30, "salata-varza": 16,
   muraturi: 18, "tort-mere": 41, cheesecake: 43, profiterol: 49, inghetata: 39, "tort-joffre": 42,
-  "crepes-suzette": 54, "hocus-pocus": 51, "aperol-spritz": 48, "disaronno-sour": 46.5, hugo: 43.5,
-  "limonada-miere": 29.5, "apa-aqua-750": 26.5,
-  "espresso-latte": 22.5, "flat-white": 24, americano: 15, cappuccino: 22.5, "ciocolata-calda": 22,
+  "crepes-suzette": 54, "hocus-pocus": 51, "aperol-spritz": 48, hugo: 43.5,
+  "limonada-miere": 29.5,
+  cappuccino: 22.5,
   "ursus-tank": 27.5, "kozel-lager": 24, "kozel-dark": 24, pilsner: 31, peroni: 25, "ursus-zero": 22.5,
   "jack-daniels": 33.5,
 };

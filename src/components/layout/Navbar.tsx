@@ -2,37 +2,49 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LOCATIONS } from "@/data/locations";
+import { NAV_COPY, useLocale } from "@/lib/i18n";
 
-export type Locale = "ro" | "en";
+const NAV_LINKS = [
+  { href: "/", key: "home" },
+  { href: "/restaurante", key: "locations" },
+  { href: "/meniu", key: "menu" },
+  { href: "/evenimente", key: "events" },
+  { href: "/promotii", key: "offers" },
+  { href: "/rezervari", key: "reservations" },
+] as const;
 
-interface NavbarProps {
-  locale?: Locale;
-  onLocaleChange?: (nextLocale: Locale) => void;
-}
-
-const NAV_LINKS: Array<{ href: string; ro: string; en: string }> = [
-  { href: "/", ro: "Acasă", en: "Home" },
-  { href: "/restaurante", ro: "Restaurante", en: "Locations" },
-  { href: "/meniu", ro: "Meniu", en: "Menu" },
-  { href: "/evenimente", ro: "Evenimente", en: "Events" },
-  { href: "/promotii", ro: "Promoții", en: "Offers" },
-  { href: "/rezervari", ro: "Rezervări", en: "Reservations" },
-];
-
-export function Navbar({ locale = "ro", onLocaleChange }: NavbarProps) {
+export function Navbar() {
   const pathname = usePathname();
+  const { locale, setLocale } = useLocale();
+  const copy = NAV_COPY[locale];
   const [mobileOpen, setMobileOpen] = useState(false);
   const [locationsOpen, setLocationsOpen] = useState(false);
+  const callMenuRef = useRef<HTMLDivElement>(null);
+  const callButtonRef = useRef<HTMLButtonElement>(null);
 
-  const toggleLocale = (next: Locale) => {
-    if (onLocaleChange) {
-      onLocaleChange(next);
-    }
-  };
+  useEffect(() => {
+    if (!locationsOpen) return;
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (event.target instanceof Node && !callMenuRef.current?.contains(event.target)) setLocationsOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setLocationsOpen(false);
+        callButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [locationsOpen]);
 
   return (
+    <>
     <header className="sticky top-0 z-50 border-b border-amber-500/20 bg-[#10231B]/96 text-[#FAF7F2] shadow-[0_8px_30px_rgba(8,20,14,0.12)] backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3.5 sm:px-7 lg:px-10">
         {/* Brand */}
@@ -64,7 +76,7 @@ export function Navbar({ locale = "ro", onLocaleChange }: NavbarProps) {
                     : "text-[#FAF7F2]/85 hover:text-amber-300"
                 }`}
               >
-                {locale === "ro" ? item.ro : item.en}
+                {copy[item.key]}
               </Link>
             );
           })}
@@ -73,24 +85,28 @@ export function Navbar({ locale = "ro", onLocaleChange }: NavbarProps) {
         {/* Actions */}
         <div className="hidden items-center gap-3 md:flex">
           {/* Quick phone selector */}
-          <div className="relative">
+          <div ref={callMenuRef} className="relative">
             <button
+              ref={callButtonRef}
               type="button"
+              aria-expanded={locationsOpen}
+              aria-controls="quick-call-menu"
               onClick={() => setLocationsOpen((prev) => !prev)}
               className="rounded-lg border border-amber-400/35 bg-[#1B382C] px-3 py-1.5 text-xs font-medium text-amber-200 hover:border-amber-300 transition-colors"
             >
-              {locale === "ro" ? "Sună o casă" : "Call a house"}
+              {copy.callHouse}
             </button>
 
             {locationsOpen && (
               <div
-                onMouseLeave={() => setLocationsOpen(false)}
+                id="quick-call-menu"
                 className="absolute right-0 mt-2 w-72 rounded-xl border border-amber-400/25 bg-[#12261E] p-2 shadow-2xl"
               >
                 {LOCATIONS.map((loc) => (
                   <a
                     key={loc.id}
                     href={`tel:${loc.phone.replace(/\s+/g, "")}`}
+                    onClick={() => setLocationsOpen(false)}
                     className="flex items-center justify-between rounded-lg px-3 py-2 text-xs hover:bg-[#1B382C]"
                   >
                     <div>
@@ -107,12 +123,13 @@ export function Navbar({ locale = "ro", onLocaleChange }: NavbarProps) {
           {/* Single RO/EN switcher */}
           <div
             role="group"
-            aria-label="Limbă"
+            aria-label={copy.language}
             className="flex items-center rounded-lg border border-amber-400/30 bg-[#0C1A14] p-0.5 text-xs"
           >
             <button
               type="button"
-              onClick={() => toggleLocale("ro")}
+              aria-pressed={locale === "ro"}
+              onClick={() => setLocale("ro")}
               className={`rounded-md px-2.5 py-1 font-semibold transition-colors ${
                 locale === "ro" ? "bg-amber-500 text-[#12261E]" : "text-[#FAF7F2]/75 hover:text-white"
               }`}
@@ -121,7 +138,8 @@ export function Navbar({ locale = "ro", onLocaleChange }: NavbarProps) {
             </button>
             <button
               type="button"
-              onClick={() => toggleLocale("en")}
+              aria-pressed={locale === "en"}
+              onClick={() => setLocale("en")}
               className={`rounded-md px-2.5 py-1 font-semibold transition-colors ${
                 locale === "en" ? "bg-amber-500 text-[#12261E]" : "text-[#FAF7F2]/75 hover:text-white"
               }`}
@@ -134,7 +152,7 @@ export function Navbar({ locale = "ro", onLocaleChange }: NavbarProps) {
             href="/rezervari"
             className="rounded-full bg-amber-500 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#12261E] shadow transition hover:-translate-y-0.5 hover:bg-amber-400"
           >
-            {locale === "ro" ? "Rezervă" : "Book Table"}
+            {copy.reserve}
           </Link>
         </div>
 
@@ -142,11 +160,11 @@ export function Navbar({ locale = "ro", onLocaleChange }: NavbarProps) {
         <button
           type="button"
           aria-expanded={mobileOpen}
-          aria-label="Deschide meniul"
+          aria-label={mobileOpen ? copy.closeMenu : copy.openMenu}
           onClick={() => setMobileOpen((prev) => !prev)}
           className="rounded-lg border border-amber-400/35 px-3 py-1.5 text-xs font-medium text-amber-200 md:hidden"
         >
-          {mobileOpen ? "Închide" : "Meniu"}
+          {mobileOpen ? copy.closeMenu : copy.mobileMenu}
         </button>
       </div>
 
@@ -161,14 +179,15 @@ export function Navbar({ locale = "ro", onLocaleChange }: NavbarProps) {
                 onClick={() => setMobileOpen(false)}
                 className="rounded-lg px-3 py-2 text-sm font-medium text-[#FAF7F2] hover:bg-[#1B382C]"
               >
-                {locale === "ro" ? item.ro : item.en}
+                {copy[item.key]}
               </Link>
             ))}
             <div className="mt-2 flex items-center justify-between border-t border-amber-500/15 pt-3">
               <div className="flex gap-1 rounded-lg bg-[#12261E] p-1 text-xs">
                 <button
                   type="button"
-                  onClick={() => toggleLocale("ro")}
+                  aria-pressed={locale === "ro"}
+                  onClick={() => setLocale("ro")}
                   className={`rounded px-2.5 py-1 ${
                     locale === "ro" ? "bg-amber-500 font-semibold text-[#12261E]" : "text-white/75"
                   }`}
@@ -177,7 +196,8 @@ export function Navbar({ locale = "ro", onLocaleChange }: NavbarProps) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => toggleLocale("en")}
+                  aria-pressed={locale === "en"}
+                  onClick={() => setLocale("en")}
                   className={`rounded px-2.5 py-1 ${
                     locale === "en" ? "bg-amber-500 font-semibold text-[#12261E]" : "text-white/75"
                   }`}
@@ -190,16 +210,17 @@ export function Navbar({ locale = "ro", onLocaleChange }: NavbarProps) {
                 onClick={() => setMobileOpen(false)}
                 className="rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-[#12261E]"
               >
-                {locale === "ro" ? "Rezervă o masă" : "Reserve a table"}
+                {copy.reserveTable}
               </Link>
             </div>
           </div>
         </div>
       )}
-      <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-[#12261E]/10 bg-[#FAF7F2]/95 p-3 shadow-[0_-8px_30px_rgba(18,38,30,0.12)] backdrop-blur md:hidden">
-        <Link href="/meniu" className="rounded-full border border-[#12261E]/20 px-4 py-3 text-center text-xs font-semibold text-[#12261E]">Vezi meniul</Link>
-        <Link href="/rezervari" className="rounded-full bg-amber-500 px-4 py-3 text-center text-xs font-bold text-[#12261E]">Rezervă o masă</Link>
-      </div>
     </header>
+      <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-[#12261E]/10 bg-[#FAF7F2]/95 p-3 shadow-[0_-8px_30px_rgba(18,38,30,0.12)] backdrop-blur md:hidden">
+        <Link href="/meniu" className="rounded-full border border-[#12261E]/20 px-4 py-3 text-center text-xs font-semibold text-[#12261E]">{copy.seeMenu}</Link>
+        <Link href="/rezervari" className="rounded-full bg-amber-500 px-4 py-3 text-center text-xs font-bold text-[#12261E]">{copy.reserveTable}</Link>
+      </div>
+    </>
   );
 }

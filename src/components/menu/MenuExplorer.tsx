@@ -46,7 +46,7 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
           item.description,
           item.category,
           item.beerPairing ?? "",
-          ...item.allergens,
+          ...(item.allergens ?? []),
         ]
           .join(" ")
           .toLowerCase();
@@ -307,7 +307,7 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
                     {/* Pairing bere + preparat */}
                     {item.beerPairing && (
                       <div className="mt-4 rounded-xl border border-amber-500/25 bg-[#FAF7F2] px-3.5 py-2.5 text-xs text-[#12261E]">
-                        <span className="font-semibold text-amber-800">Pairing recomandat: </span>
+                        <span className="font-semibold text-amber-800">Sugestie de pairing: </span>
                         {item.beerPairing}
                       </div>
                     )}
@@ -316,7 +316,7 @@ export function MenuExplorer({ items, locationId, locationName }: MenuExplorerPr
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#12261E]/10 pt-4 text-xs">
                     <div className="text-[#12261E]/65">
               <span className="font-semibold text-[#12261E]">Alergeni: </span>
-                      {item.allergens.length > 0 ? item.allergens.join(", ") : (item.allergenNote ?? "Verifică informațiile direct la restaurant.")}
+                      {item.allergens?.length ? item.allergens.join(", ") : (item.allergenNote ?? "Verifică informațiile direct la restaurant.")}
                     </div>
 
                     <button

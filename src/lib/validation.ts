@@ -1,4 +1,6 @@
-import { RestaurantLocation } from "@/data/locations";
+import { RestaurantLocation, type Weekday } from "@/data/locations";
+
+const WEEKDAY_KEYS: Weekday[] = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 
 export function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -11,17 +13,31 @@ export function isValidPhone(phone: string): boolean {
 
 export function isTimeWithinHours(
   time: string,
-  location: RestaurantLocation
+  location: RestaurantLocation,
+  dateIso?: string,
 ): boolean {
   if (!/^\d{2}:\d{2}$/.test(time)) return false;
-  return time >= location.hours.open && time <= location.hours.close;
+  const serviceHours = dateIso ? getHoursForDate(dateIso, location) : location.hours;
+  return Boolean(serviceHours && time >= serviceHours.open && time <= serviceHours.close);
 }
 
 export function getHoursForDate(dateIso: string, location: RestaurantLocation) {
   const holiday = getHolidayInfoForDate(dateIso, location);
-  if (!holiday || holiday.isClosed) return null;
-  const match = holiday.hours.match(/(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})/);
-  return match ? { open: match[1], close: match[2] } : null;
+  if (holiday) {
+    if (holiday.isClosed) return null;
+    const match = holiday.hours.match(/(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})/);
+    return match ? { open: match[1], close: match[2] } : null;
+  }
+
+  if (location.hours.weeklySchedule) {
+    const dateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateIso);
+    if (!dateParts) return null;
+    const [, year, month, day] = dateParts;
+    const weekday = WEEKDAY_KEYS[new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))).getUTCDay()];
+    return location.hours.weeklySchedule[weekday] ?? null;
+  }
+
+  return { open: location.hours.open, close: location.hours.close };
 }
 
 export function getHolidayInfoForDate(
@@ -49,20 +65,18 @@ export function validateReservationInput(input: {
 }): ReservationValidationResult {
   const errors: string[] = [];
   const holiday = getHolidayInfoForDate(input.date, input.location);
-  const holidayHours = getHoursForDate(input.date, input.location);
+  const serviceHours = getHoursForDate(input.date, input.location);
 
   if (holiday?.isClosed) {
     errors.push(
       `Pe ${holiday.label}, ${input.location.shortName} nu primește rezervări standard (${holiday.hours}).`
     );
-  } else if (holidayHours && (input.time < holidayHours.open || input.time > holidayHours.close)) {
+  } else if (serviceHours && (input.time < serviceHours.open || input.time > serviceHours.close)) {
     errors.push(
-      `Ora ${input.time} este în afara programului special pentru ${input.location.shortName} (${holidayHours.open}–${holidayHours.close}).`
+      `Ora ${input.time} este în afara programului${holiday ? " special" : ""} pentru ${input.location.shortName} (${serviceHours.open}–${serviceHours.close}).`
     );
-  } else if (!holidayHours && !isTimeWithinHours(input.time, input.location)) {
-    errors.push(
-      `Ora ${input.time} este în afara programului pentru ${input.location.shortName} (${input.location.hours.open}–${input.location.hours.close}).`
-    );
+  } else if (!serviceHours) {
+    errors.push(`Nu am putut determina programul pentru ${input.location.shortName} în data selectată.`);
   }
 
   if (!input.fullName.trim()) {

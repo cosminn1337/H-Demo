@@ -7,6 +7,9 @@ export type LocationId =
 export type CityName = "București" | "Cluj-Napoca";
 
 export type DiningZone = "Salon" | "Terasă" | "Balcon";
+export type Weekday = "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
+
+export interface OpeningHours { open: string; close: string }
 
 export interface HolidayScheduleItem {
   date: string; // format ISO: YYYY-MM-DD
@@ -33,6 +36,7 @@ export interface RestaurantLocation {
     open: string; // HH:mm
     close: string; // HH:mm
     display: string;
+    weeklySchedule?: Partial<Record<Weekday, OpeningHours>>;
   };
   holidaySchedule: HolidayScheduleItem[];
   zones: DiningZone[];
@@ -122,6 +126,12 @@ export const LOCATIONS: RestaurantLocation[] = [
       open: "08:00",
       close: "23:00",
       display: "Dum–Mie: 08:00–23:00 · Joi–Sâm: 08:00–24:00",
+      weeklySchedule: {
+        sunday: { open: "08:00", close: "23:00" }, monday: { open: "08:00", close: "23:00" },
+        tuesday: { open: "08:00", close: "23:00" }, wednesday: { open: "08:00", close: "23:00" },
+        thursday: { open: "08:00", close: "24:00" }, friday: { open: "08:00", close: "24:00" },
+        saturday: { open: "08:00", close: "24:00" },
+      },
     },
     holidaySchedule: [
       { date: "2026-12-24", label: "24 decembrie", hours: "Închis", isClosed: true },
@@ -148,6 +158,12 @@ export const LOCATIONS: RestaurantLocation[] = [
       open: "11:00",
       close: "23:00",
       display: "Dum–Joi: 11:00–23:00 · Vin–Sâm: 11:00–24:00",
+      weeklySchedule: {
+        sunday: { open: "11:00", close: "23:00" }, monday: { open: "11:00", close: "23:00" },
+        tuesday: { open: "11:00", close: "23:00" }, wednesday: { open: "11:00", close: "23:00" },
+        thursday: { open: "11:00", close: "23:00" }, friday: { open: "11:00", close: "24:00" },
+        saturday: { open: "11:00", close: "24:00" },
+      },
     },
     holidaySchedule: [
       { date: "2026-12-23", label: "23 decembrie", hours: "11:00 – 23:00" },

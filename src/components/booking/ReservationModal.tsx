@@ -135,7 +135,9 @@ export function ReservationModal({
             {location.shortName} · {location.city}
           </h2>
           <p className="mt-1 text-xs text-[#12261E]/70">
-            Program obișnuit: {location.hours.display} · Tel:{" "}
+            {holidayInfo
+              ? `Program special (${holidayInfo.label}): ${holidayInfo.hours}`
+              : `Program în această zi: ${serviceHours.open}–${serviceHours.close}`} · Tel:{" "}
             <a
               href={`tel:${location.phone.replace(/\s+/g, "")}`}
               className="font-semibold text-[#12261E] underline decoration-amber-500/60"
@@ -275,13 +277,14 @@ export function ReservationModal({
               htmlFor="res-time"
               className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/80"
             >
-              Ora ({location.hours.open}–{location.hours.close})
+              {holidayInfo?.isClosed ? "Restaurant închis în această zi" : `Ora (${serviceHours.open}–${serviceHours.close})`}
             </label>
             <input
               id="res-time"
               type="time"
               value={time}
               required
+              disabled={holidayInfo?.isClosed === true}
               min={serviceHours.open}
               max={serviceHours.close === "24:00" ? "23:59" : serviceHours.close}
               onChange={(e) => {
