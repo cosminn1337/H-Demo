@@ -30,6 +30,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
 
 const U = ["uranus"] satisfies LocationId[];
 const S = ["oprea-soare"] satisfies LocationId[];
+const E = ["elena-lupescu"] satisfies LocationId[];
 const B = ["București"] satisfies CityName[];
 const qr = "Ingredientele și alergenii se verifică în QR-ul din restaurant.";
 function item(id: string, name: string, priceRon: number, weight: string, category: MenuCategory, description = "", extra: Partial<MenuItem> = {}): MenuItem {
@@ -183,7 +184,7 @@ const sharedMenuItems = URANUS_MENU_ITEMS
   .map((menuItem) => ({
     ...menuItem,
     id: `${menuItem.id}-oprea-soare`,
-    locationIds: [...U, ...S],
+    locationIds: S,
     priceRon: OPREA_SOARE_PRICE_OVERRIDES[menuItem.id] ?? menuItem.priceRon,
   }));
 
@@ -195,8 +196,45 @@ const OPREA_SOARE_BREAKFAST: MenuItem[] = [
   item("soare-oua-omleta", "Ouă ochiuri sau omletă", 34, "400 g", "Mic dejun", "Cu șuncă de Praga, cașcaval, roșii și pâine.", { locationIds: S }),
 ];
 
+const ELENA_LUPESCU_UNAVAILABLE_ITEMS = new Set(["ursus-tank", "ursus-nefiltrata"]);
+const elenaLupescuSharedMenuItems = URANUS_MENU_ITEMS
+  .filter((menuItem) => !ELENA_LUPESCU_UNAVAILABLE_ITEMS.has(menuItem.id))
+  .map((menuItem) => ({
+    ...menuItem,
+    id: `${menuItem.id}-elena-lupescu`,
+    locationIds: E,
+  }));
+
+const ELENA_LUPESCU_BREAKFAST: MenuItem[] = OPREA_SOARE_BREAKFAST.map((menuItem) => ({
+  ...menuItem,
+  id: menuItem.id.replace("soare-", "elena-"),
+  locationIds: E,
+}));
+
+const ELENA_LUPESCU_BEER: MenuItem[] = [
+  item("metru-berea-casei", "Metru Berea Casei", 180, "4 l", "Bere", "Disponibil la Casa Oprea Soare și Casa Elena Lupescu.", { locationIds: [...S, ...E] }),
+  item("metru-ursus-tank", "Metru Ursus la Tank", 198, "5 l", "Bere", "Disponibil la Uranus și Casa Oprea Soare.", { locationIds: U }),
+  item("metru-ursus-nefiltrata", "Metru Ursus nefiltrată de grâu", 224, "4 l", "Bere", "Disponibil la Uranus.", { locationIds: U }),
+  item("metru-ursus-premium", "Metru Ursus Premium", 151, "4 l", "Bere", "Disponibil la Casa Elena Lupescu.", { locationIds: E }),
+  item("elena-ursus-premium-draft", "Ursus Premium la halbă", 19.5, "400 ml", "Bere", "Disponibil la Casa Elena Lupescu.", { locationIds: E }),
+];
+
+const OPREA_SOARE_METER_PRICE_VARIANT: MenuItem = item(
+  "metru-ursus-tank-oprea-soare",
+  "Metru Ursus la Tank",
+  205,
+  "5 l",
+  "Bere",
+  "Disponibil la Uranus și Casa Oprea Soare.",
+  { locationIds: S },
+);
+
 export const MENU_ITEMS: MenuItem[] = [
   ...URANUS_MENU_ITEMS,
   ...sharedMenuItems,
   ...OPREA_SOARE_BREAKFAST,
+  OPREA_SOARE_METER_PRICE_VARIANT,
+  ...elenaLupescuSharedMenuItems,
+  ...ELENA_LUPESCU_BREAKFAST,
+  ...ELENA_LUPESCU_BEER,
 ];

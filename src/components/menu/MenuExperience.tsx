@@ -104,7 +104,7 @@ export function MenuExperience({ items }: MenuExperienceProps) {
           </div>
           <Link href={`/rezervari?locatie=${selectedLocation.id}`} className="text-xs font-semibold text-amber-900 underline decoration-amber-500/60 underline-offset-4">Rezervă la această locație →</Link>
         </div>
-        {selectedLocation.id === "oprea-soare" && (
+        {(selectedLocation.id === "oprea-soare" || selectedLocation.id === "elena-lupescu") && (
           <div className="mb-6 rounded-2xl border border-amber-500/25 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-950">
             Micul dejun este disponibil până la ora 11:00. Preparatele de mic dejun includ o băutură la alegere: lapte, cafea sau ceai.
           </div>
