@@ -203,20 +203,7 @@ export default function HomePage() {
             <p className="mt-3 text-sm leading-relaxed text-white/75">Pian, vioară, taraf și dansuri populare completează experiența la casele noastre. Alege seara și rezervă direct.</p>
             <Link href="/restaurante#program-artistic" className="mt-5 inline-flex rounded-full bg-amber-500 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#12261E] transition hover:bg-amber-400 motion-reduce:transition-none">Vezi programul artistic</Link>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {[
-              { place: "Uranus", detail: "Joi–Sâmbătă · seara", music: "Taraful Andrei Racu Band" },
-              { place: "Casa Oprea Soare", detail: "Marți, Joi–Sâmbătă", music: "Pian, vioară & dansuri populare" },
-              { place: "Casa Elena Lupescu", detail: "Miercuri–Duminică", music: "Muzică live & pian" },
-            ].map((show) => (
-              <article key={show.place} className="rounded-2xl border border-white/10 bg-white/5 p-5">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-300">{show.detail}</p>
-                <h3 className="mt-2 font-serif text-xl font-semibold">{show.place}</h3>
-                <p className="mt-2 text-sm text-white/75">{show.music}</p>
-              </article>
-            ))}
-          </div>
-          <div className="lg:col-span-2"><p className="mt-7 text-xs font-semibold uppercase tracking-[.16em] text-amber-300">Următoarele seri programate · rezervă direct la ora spectacolului</p><UpcomingArtisticShows /></div>
+          <div><p className="mb-1 text-xs font-semibold uppercase tracking-[.16em] text-amber-300">Următoarele seri programate</p><UpcomingArtisticShows /></div>
         </div>
       </section>
 

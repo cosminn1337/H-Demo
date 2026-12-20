@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LocationDirectory } from "@/components/locations/LocationDirectory";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
-import { ARTISTIC_PROGRAM } from "@/data/artistic-program";
 import { UpcomingArtisticShows } from "@/components/events/UpcomingArtisticShows";
 
 export const metadata: Metadata = {
@@ -47,22 +46,7 @@ export default function LocationsPage() {
             </div>
             <p className="text-xs text-white/65">Programul poate varia. Confirmă telefonic cu locația.</p>
           </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {ARTISTIC_PROGRAM.map((schedule) => (
-              <article key={schedule.name} className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 sm:p-6">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-300">{schedule.note}</p>
-                <h3 className="mt-2 font-serif text-xl font-semibold">{schedule.name}</h3>
-                <ul className="mt-4 space-y-2 border-t border-white/10 pt-4 text-sm text-white/75">
-                  {schedule.performances.map((performance) => <li key={`${performance.weekday}-${performance.time}`}>{performance.dayLabel} · {performance.time} — {performance.activity}</li>)}
-                </ul>
-              </article>
-            ))}
-          </div>
-          <div className="mt-8"><p className="text-xs font-semibold uppercase tracking-wider text-amber-300">Rezervă direct la ora spectacolului</p><UpcomingArtisticShows /></div>
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-400/20 bg-white/[0.04] p-5">
-            <p className="text-sm text-white/80">Ai găsit seara potrivită? Rezervă din timp.</p>
-            <Link href="/rezervari" className="rounded-full bg-amber-500 px-5 py-3 text-xs font-bold text-[#12261E] hover:bg-amber-400">Rezervă o masă</Link>
-          </div>
+          <UpcomingArtisticShows />
         </div>
       </section>
     </div>

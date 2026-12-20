@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ARTISTIC_PROGRAM } from "@/data/artistic-program";
-import type { Weekday } from "@/data/locations";
+import type { LocationId, Weekday } from "@/data/locations";
 
 const WEEKDAYS: Weekday[] = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+type ProgramTab = "upcoming" | LocationId;
 
 interface ShowLink {
-  locationId: (typeof ARTISTIC_PROGRAM)[number]["locationId"];
+  locationId: LocationId;
   locationName: string;
   activity: string;
   dayLabel: string;
@@ -41,8 +42,20 @@ function getUpcomingShows(now: Date): ShowLink[] {
     })).sort((a, b) => a.dateIso.localeCompare(b.dateIso) || a.time.localeCompare(b.time));
 }
 
+function reservationLabel(show: ShowLink) {
+  if (show.time < "16:00") return show.isToday ? "Rezervă pentru prânz" : `Rezervă pentru ${show.dayLabel.toLowerCase()} la prânz`;
+  return show.isToday ? "Rezervă pentru această seară" : `Rezervă pentru ${show.dayLabel.toLowerCase()}`;
+}
+
+function formattedDate(show: ShowLink) {
+  const date = new Date(`${show.dateIso}T12:00:00Z`);
+  return new Intl.DateTimeFormat("ro-RO", { timeZone: "Europe/Bucharest", day: "numeric", month: "long" }).format(date);
+}
+
 export function UpcomingArtisticShows() {
   const [shows, setShows] = useState<ShowLink[]>([]);
+  const [activeTab, setActiveTab] = useState<ProgramTab>("upcoming");
+
   useEffect(() => {
     const update = () => setShows(getUpcomingShows(new Date()));
     update();
@@ -50,6 +63,27 @@ export function UpcomingArtisticShows() {
     return () => window.clearInterval(timerId);
   }, []);
 
-  if (shows.length === 0) return <div className="mt-5 h-24 animate-pulse rounded-2xl bg-white/5" aria-hidden="true" />;
-  return <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{shows.map((show) => <article key={`${show.locationId}-${show.dateIso}-${show.time}`} className="flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-white/[.04] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-amber-300/30 active:scale-[0.98] motion-reduce:transform-none motion-reduce:transition-none motion-reduce:active:scale-100"><div><p className="text-[10px] font-semibold uppercase tracking-wider text-amber-300">{show.dayLabel} · {show.time}</p><h3 className="mt-1 font-serif text-lg font-semibold">{show.activity}</h3><p className="mt-1 text-xs text-white/60">{show.locationName}</p></div><Link href={`/rezervari?locatie=${show.locationId}&data=${show.dateIso}&ora=${show.time}`} className="inline-flex min-h-9 items-center justify-center rounded-full border border-amber-300/45 px-4 text-[10px] font-bold uppercase tracking-wider text-amber-200 transition hover:bg-amber-400 hover:text-[#12261E] motion-reduce:transition-none">{show.isToday ? "Rezervă pentru această seară" : `Rezervă pentru ${show.dayLabel.toLowerCase()}`}</Link></article>)}</div>;
+  const filteredShows = useMemo(() => activeTab === "upcoming" ? shows : shows.filter((show) => show.locationId === activeTab), [activeTab, shows]);
+  const featuredShow = filteredShows[0];
+  const otherShows = filteredShows.slice(1, 4);
+  const tabs: Array<{ id: ProgramTab; label: string }> = [
+    { id: "upcoming", label: "Următoarele" },
+    ...ARTISTIC_PROGRAM.map((schedule) => ({ id: schedule.locationId, label: schedule.name })),
+  ];
+
+  if (shows.length === 0) return <div className="mt-5 h-44 animate-pulse rounded-2xl bg-white/5" aria-hidden="true" />;
+
+  return <div className="mt-6">
+    {featuredShow ? <article className="relative overflow-hidden rounded-2xl border border-amber-300/45 bg-[linear-gradient(120deg,rgba(217,183,100,.13),rgba(255,255,255,.035)_58%)] p-5 sm:p-6">
+      <div className="absolute right-0 top-0 h-32 w-32 translate-x-1/3 -translate-y-1/3 rounded-full border border-amber-300/10" aria-hidden="true" />
+      <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+        <div><p className="text-[10px] font-bold uppercase tracking-[.19em] text-amber-300">Următorul spectacol</p><p className="mt-2 text-xs text-white/65">{featuredShow.dayLabel} · {formattedDate(featuredShow)} · {featuredShow.time}</p><h3 className="mt-1 font-serif text-2xl font-semibold text-white sm:text-3xl">{featuredShow.activity}</h3><p className="mt-1 text-sm text-white/70">{featuredShow.locationName}</p></div>
+        <Link href={`/rezervari?locatie=${featuredShow.locationId}&data=${featuredShow.dateIso}&ora=${featuredShow.time}`} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-amber-400 px-5 text-xs font-bold text-[#12261E] transition hover:-translate-y-0.5 hover:bg-amber-300 active:scale-[0.98] motion-reduce:transform-none motion-reduce:transition-none motion-reduce:active:scale-100">{reservationLabel(featuredShow)} →</Link>
+      </div>
+    </article> : <p className="rounded-xl bg-white/5 p-4 text-sm text-white/70">Nu sunt spectacole programate pentru această locație în perioada următoare.</p>}
+
+    <div className="mt-5 flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Filtrează programul artistic">{tabs.map((tab) => <button key={tab.id} type="button" role="tab" aria-selected={activeTab === tab.id} onClick={() => setActiveTab(tab.id)} className={`min-h-9 shrink-0 rounded-full border px-4 text-[10px] font-semibold transition-colors active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 ${activeTab === tab.id ? "border-amber-300 bg-amber-300 text-[#12261E]" : "border-white/15 text-white/70 hover:border-amber-300/50 hover:text-white"}`}>{tab.label}</button>)}</div>
+
+    {otherShows.length > 0 ? <div className="divide-y divide-white/10">{otherShows.map((show) => <article key={`${show.locationId}-${show.dateIso}-${show.time}`} className="grid gap-2 py-3 transition-colors hover:bg-white/[.025] sm:grid-cols-[145px_1fr_auto] sm:items-center sm:gap-4 sm:px-2"><p className="text-[10px] font-semibold uppercase tracking-wider text-amber-300">{show.dayLabel} · {formattedDate(show)}<span className="ml-2 text-white/45">{show.time}</span></p><div><h3 className="text-sm font-semibold text-white">{show.activity}</h3><p className="text-xs text-white/55">{show.locationName}</p></div><Link href={`/rezervari?locatie=${show.locationId}&data=${show.dateIso}&ora=${show.time}`} className="inline-flex min-h-9 items-center text-xs font-semibold text-amber-200 transition hover:text-amber-100 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100">{reservationLabel(show)} →</Link></article>)}</div> : <p className="py-4 text-xs text-white/55">Acesta este următorul spectacol programat pentru filtrul selectat.</p>}
+  </div>;
 }
