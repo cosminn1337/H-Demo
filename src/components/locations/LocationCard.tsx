@@ -65,10 +65,10 @@ export function LocationCard({ location, holidaysExpanded, onToggleHolidays }: L
           <span aria-hidden="true" className="text-base text-amber-800">{holidaysExpanded ? "Orarul deschis ↑" : "Vezi orarul →"}</span>
         </button>
 
-        <div className="mt-auto grid grid-cols-[1fr_auto_auto] gap-2 border-t border-[#12261E]/10 pt-5">
-          <Link href={`/rezervari?locatie=${location.id}`} className="flex min-h-11 items-center justify-center rounded-full bg-[#12261E] px-4 text-xs font-bold text-amber-300 transition hover:bg-[#1B382C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Rezervă o masă</Link>
-          <a href={`tel:${location.phone.replace(/\s+/g, "")}`} aria-label={`Sună la ${location.shortName}: ${location.phone}`} className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#12261E]/15 px-4 text-xs font-semibold text-[#12261E] transition hover:border-amber-700 hover:bg-amber-50 motion-reduce:transition-none"><Icon name="phone" size={14} />Sună</a>
-          <a href={mapUrl} target="_blank" rel="noreferrer" aria-label={`Deschide harta pentru ${location.shortName}`} className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#12261E]/15 px-4 text-xs font-semibold text-[#12261E] transition hover:border-amber-700 hover:bg-amber-50 motion-reduce:transition-none"><Icon name="map-pin" size={14} />Hartă</a>
+        <div className="mt-auto grid grid-cols-[minmax(0,1fr)_44px_44px] gap-2 border-t border-[#12261E]/10 pt-5">
+          <Link href={`/rezervari?locatie=${location.id}`} className="flex min-h-11 min-w-0 items-center justify-center rounded-full bg-[#12261E] px-2 text-center text-[11px] font-bold text-amber-300 transition hover:bg-[#1B382C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 sm:px-4 sm:text-xs">Rezervă o masă</Link>
+          <a href={`tel:${location.phone.replace(/\s+/g, "")}`} aria-label={`Sună la ${location.shortName}: ${location.phone}`} title="Sună" className="flex min-h-11 w-11 items-center justify-center rounded-full border border-[#12261E]/15 text-xs font-semibold text-[#12261E] transition hover:border-amber-700 hover:bg-amber-50 motion-reduce:transition-none"><Icon name="phone" size={14} /></a>
+          <a href={mapUrl} target="_blank" rel="noreferrer" aria-label={`Deschide harta pentru ${location.shortName}`} title="Hartă" className="flex min-h-11 w-11 items-center justify-center rounded-full border border-[#12261E]/15 text-xs font-semibold text-[#12261E] transition hover:border-amber-700 hover:bg-amber-50 motion-reduce:transition-none"><Icon name="map-pin" size={14} /></a>
         </div>
       </div>
     </article>

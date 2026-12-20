@@ -90,13 +90,13 @@ export function LocationDirectory() {
             <div className="overflow-y-auto px-5 py-5 sm:px-8 sm:py-6">
               <ul className="divide-y divide-[#12261E]/10">
                 {holidayLocation.holidaySchedule.map((holiday) => (
-                  <li key={holiday.date} className="flex items-center gap-4 py-3.5 first:pt-0 last:pb-0">
+                  <li key={holiday.date} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5 first:pt-0 last:pb-0 sm:flex-nowrap">
                     <span className="flex h-10 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-[#12261E] font-serif text-sm font-semibold leading-none text-amber-300">
                       <span>{holiday.date.slice(8, 10)}</span>
                       <span className="mt-1 text-[8px] font-sans font-medium uppercase tracking-wide text-white/70">{holiday.date.slice(5, 7) === "12" ? "dec" : "ian"}</span>
                     </span>
                     <span className="min-w-0 flex-1 text-sm font-medium text-[#12261E]">{holiday.label}</span>
-                    <span className={`rounded-full px-3 py-1.5 text-right text-xs font-semibold ${holiday.isClosed ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-900"}`}>
+                    <span className={`ml-auto max-w-[58%] rounded-full px-3 py-1.5 text-right text-xs font-semibold sm:ml-0 sm:max-w-none ${holiday.isClosed ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-900"}`}>
                       {holiday.hours}
                     </span>
                   </li>

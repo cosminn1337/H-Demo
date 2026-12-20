@@ -21,6 +21,14 @@ body {
   background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-jakarta), Arial, Helvetica, sans-serif;
+  overflow-x: clip;
+}
+
+img, video, canvas, svg { max-width: 100%; }
+
+@media (min-width: 1600px) {
+  .max-w-7xl { max-width: min(96rem, calc(100vw - 8rem)); }
+  .max-w-6xl { max-width: min(88rem, calc(100vw - 8rem)); }
 }
 
 ::selection { background: #C88A3B; color: #12261E; }
@@ -31,7 +39,7 @@ body {
 }
 
 @media (max-width: 767px) {
-  body { padding-bottom: 76px; }
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
 
 dialog.holiday-dialog {
@@ -60,6 +68,11 @@ dialog.holiday-dialog {
 dialog.holiday-dialog::backdrop {
   background: rgb(5 16 11 / 74%);
   backdrop-filter: blur(5px);
+}
+
+@media (max-width: 380px) {
+  dialog.holiday-dialog li { gap: .65rem; }
+  dialog.holiday-dialog li > span:last-child { padding-inline: .5rem; font-size: .68rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

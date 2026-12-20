@@ -29,11 +29,11 @@ export default function HomePage() {
   return (
     <div className="space-y-24 pb-24">
       {/* 1. Hero */}
-      <section className="relative isolate min-h-[650px] overflow-hidden bg-[#12261E] text-[#FAF7F2] sm:min-h-[730px]">
+      <section className="relative isolate min-h-[min(650px,calc(100svh-72px))] overflow-hidden bg-[#12261E] text-[#FAF7F2] sm:min-h-[min(730px,calc(100svh-72px))]">
         <div className="absolute inset-0 -z-20"><ImageWithFallback src="https://hanuberarilor.ro/wp-content/uploads/2024/01/slider-homebar2.png" alt="Interiorul istoric Hanu' Berarilor" priority sizes="100vw" /></div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0B1712]/95 via-[#0B1712]/75 to-[#0B1712]/15" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0B1712]/70 via-transparent to-[#0B1712]/10" />
-        <div className="mx-auto flex min-h-[650px] max-w-7xl flex-col justify-center px-5 py-20 sm:min-h-[730px] sm:px-8 lg:px-10">
+        <div className="mx-auto flex min-h-[min(650px,calc(100svh-72px))] max-w-7xl flex-col justify-center px-5 py-14 sm:min-h-[min(730px,calc(100svh-72px))] sm:px-8 sm:py-20 lg:px-10">
           <div className="max-w-3xl">
             <p className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-amber-300">
               <span className="h-px w-9 bg-amber-400" /> Din 1914 · București & Cluj-Napoca

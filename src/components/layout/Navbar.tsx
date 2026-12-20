@@ -63,7 +63,7 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav aria-label="Navigație principală" className="hidden items-center gap-5 lg:gap-7 md:flex">
+        <nav aria-label="Navigație principală" className="hidden items-center gap-5 lg:gap-7 xl:flex">
           {NAV_LINKS.map((item) => {
             const isActive = item.href === "/"
               ? pathname === "/"
@@ -85,7 +85,7 @@ export function Navbar() {
         </nav>
 
         {/* Actions */}
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 xl:flex">
           {/* Quick phone selector */}
           <div ref={callMenuRef} className="relative">
             <button
@@ -164,7 +164,7 @@ export function Navbar() {
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? copy.closeMenu : copy.openMenu}
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="rounded-lg border border-amber-400/35 px-3 py-1.5 text-xs font-medium text-amber-200 md:hidden"
+          className="min-h-11 rounded-lg border border-amber-400/35 px-3 py-2 text-xs font-medium text-amber-200 xl:hidden"
         >
           {mobileOpen ? copy.closeMenu : copy.mobileMenu}
         </button>
@@ -172,7 +172,7 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-amber-500/20 bg-[#0E1E18] px-4 py-4 md:hidden">
+        <div className="border-t border-amber-500/20 bg-[#0E1E18] px-4 py-4 xl:hidden">
           <div className="flex flex-col space-y-2.5">
             {NAV_LINKS.map((item) => (
               <Link
@@ -220,9 +220,9 @@ export function Navbar() {
       )}
     </header>
       {!pathname.startsWith("/meniu") && !pathname.startsWith("/rezervari") && (
-        <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-[#12261E]/10 bg-[#FAF7F2]/95 p-3 shadow-[0_-8px_30px_rgba(18,38,30,0.12)] backdrop-blur md:hidden">
-          <Link href="/meniu" className="rounded-full border border-[#12261E]/20 px-4 py-3 text-center text-xs font-semibold text-[#12261E]">{copy.seeMenu}</Link>
-          <Link href="/rezervari" className="rounded-full bg-amber-500 px-4 py-3 text-center text-xs font-bold text-[#12261E]">{copy.reserveTable}</Link>
+        <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-[#12261E]/10 bg-[#FAF7F2]/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(18,38,30,0.12)] backdrop-blur md:hidden">
+          <Link href="/meniu" className="min-h-11 rounded-full border border-[#12261E]/20 px-4 py-3 text-center text-xs font-semibold text-[#12261E]">{copy.seeMenu}</Link>
+          <Link href="/rezervari" className="min-h-11 rounded-full bg-amber-500 px-4 py-3 text-center text-xs font-bold text-[#12261E]">{copy.reserveTable}</Link>
         </div>
       )}
     </>

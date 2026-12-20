@@ -61,7 +61,7 @@ export default function ChristmasExperience() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-45 [background-image:radial-gradient(#f2d99a_1px,transparent_1.5px),radial-gradient(#fff_1px,transparent_1.5px)] [background-position:0_0,31px_49px] [background-size:137px_131px,173px_167px]" />
       <p className="text-xs font-semibold uppercase tracking-[.34em] text-amber-300">Petreceri de Crăciun 2026</p>
       <div aria-hidden="true" className="my-7 flex items-center gap-8 text-4xl text-amber-300/75"><span>✳</span><span className="text-6xl">♜</span><span>✳</span></div>
-      <p className="text-sm uppercase tracking-[.42em] text-amber-200">Hanu&apos; Berarilor</p>
+      <p className="text-sm uppercase tracking-[.2em] text-amber-200 sm:tracking-[.42em]">Hanu&apos; Berarilor</p>
       <h1 id="christmas-title" className="mt-4 max-w-5xl font-serif text-5xl leading-[.98] sm:text-7xl lg:text-8xl">Crăciun 2026</h1>
       <p className="mt-6 max-w-2xl text-sm leading-7 text-white/85 sm:text-lg">Sărbătorește alături de echipă în casele cu poveste ale Bucureștiului. Meniuri de sărbătoare, open bar, muzică și atmosferă de Crăciun — pregătite cu drag, ca la Han.</p>
       <a href="#pachete" className="mt-8 inline-flex min-h-12 items-center rounded-full bg-[#D9B764] px-7 text-xs font-bold uppercase tracking-[.15em] text-[#12261E] transition hover:bg-[#F0D88D] motion-reduce:transition-none">Descoperă pachetele</a>
