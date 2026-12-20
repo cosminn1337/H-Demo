@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getPerformancesForDate } from "@/data/artistic-program";
 import type { LocationId } from "@/data/locations";
+import { useLocale } from "@/lib/i18n";
 
 interface AdaptiveHeroStatusProps {
   breakfastLocationIds: LocationId[];
@@ -30,6 +31,8 @@ function bucharestNow(date: Date): { dateIso: string; hour: number; minute: numb
 }
 
 export function AdaptiveHeroStatus({ breakfastLocationIds }: AdaptiveHeroStatusProps) {
+  const { locale } = useLocale();
+  const en = locale === "en";
   const [status, setStatus] = useState<HeroStatus | null>(null);
 
   useEffect(() => {
@@ -48,8 +51,8 @@ export function AdaptiveHeroStatus({ breakfastLocationIds }: AdaptiveHeroStatusP
       }
       if (minutes >= 11 * 60 + 30 && minutes <= 16 * 60) {
         setStatus({ type: "lunch", date: current.dateIso, lines: [
-          { text: "Hai la o Prânzeală · București", href: "/promotii" },
-          { text: "Meniul Zilei · Palatul Mikes, Cluj", href: "/promotii" },
+          { text: en ? "Lunch Special · Bucharest" : "Hai la o Prânzeală · București", href: "/promotii" },
+          { text: en ? "Daily Menu · Palatul Mikes, Cluj" : "Meniul Zilei · Palatul Mikes, Cluj", href: "/promotii" },
         ] });
         return;
       }
@@ -70,15 +73,15 @@ export function AdaptiveHeroStatus({ breakfastLocationIds }: AdaptiveHeroStatusP
     update();
     const timerId = window.setInterval(update, 60_000);
     return () => window.clearInterval(timerId);
-  }, [breakfastLocationIds]);
+  }, [breakfastLocationIds, en]);
 
   if (!status || status.lines.length === 0) return null;
-  const label = status.type === "breakfast" ? "Dimineață la Han" : status.type === "lunch" ? "Pauza de prânz" : "Diseară live";
+  const label = status.type === "breakfast" ? (en ? "Morning at the Han" : "Dimineață la Han") : status.type === "lunch" ? (en ? "Lunch break" : "Pauza de prânz") : (en ? "Live tonight" : "Diseară live");
 
   return <div className="mt-5 inline-flex max-w-full flex-col gap-2 rounded-2xl border border-white/15 bg-[#10251D]/80 px-4 py-3 text-left shadow-lg shadow-black/10 backdrop-blur-sm" aria-live="polite">
     <span className="text-[10px] font-bold uppercase tracking-[.18em] text-amber-300">{label}</span>
     <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
-      {status.lines.map((line) => <Link key={line.text} href={line.href} className="inline-flex min-h-8 items-center gap-2 text-xs font-medium text-white/90 transition hover:text-amber-200 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"><span>{line.text}</span>{status.type === "music" && <span className="rounded-full bg-amber-400 px-3 py-1 text-[10px] font-bold text-[#12261E]">Rezervă pentru această seară →</span>}</Link>)}
+      {status.lines.map((line) => <Link key={line.text} href={line.href} className="inline-flex min-h-8 items-center gap-2 text-xs font-medium text-white/90 transition hover:text-amber-200 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"><span>{line.text}</span>{status.type === "music" && <span className="rounded-full bg-amber-400 px-3 py-1 text-[10px] font-bold text-[#12261E]">{en ? "Book for tonight →" : "Rezervă pentru această seară →"}</span>}</Link>)}
     </div>
   </div>;
 }
