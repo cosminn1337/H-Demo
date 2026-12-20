@@ -133,6 +133,15 @@ export default function PromotionsPage() {
             </div>
           </article>
         ))}
+        {[
+          { href: "/oferte-craciun", title: "Oferte de Crăciun", text: "Descoperă opțiunile de sezon și solicită detalii pentru masa sau evenimentul tău." },
+          { href: "/promotii/revelion-2027", title: "Revelion 2027 la Han", text: "Meniu festiv, open bar și program artistic la Uranus sau Casa Oprea Soare." },
+        ].map((offer) => (
+          <Link key={offer.href} href={offer.href} className="group flex min-h-64 flex-col justify-between rounded-2xl border border-amber-700/25 bg-[#12261E] p-6 text-[#FAF7F2] shadow-sm transition hover:-translate-y-1 hover:border-amber-400/60 motion-reduce:transform-none motion-reduce:transition-none">
+            <div><span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-300">Ofertă specială</span><h2 className="mt-3 font-serif text-2xl font-semibold">{offer.title}</h2><p className="mt-2.5 text-sm leading-relaxed text-white/75">{offer.text}</p></div>
+            <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-amber-300">Vezi detaliile <span aria-hidden="true">↗</span></span>
+          </Link>
+        ))}
       </section>
       </div>
     </>

@@ -6,6 +6,11 @@ export const metadata: Metadata = {
   description: "Planifică nunți, botezuri și evenimente corporate în casele Hanu' Berarilor. Cere o ofertă adaptată locației și numărului de invitați.",
 };
 
-export default function EventsPage() {
-  return <EventsExperience />;
+type EventsPageProps = { searchParams: Promise<{ wpf347_23?: string | string[]; tip?: string | string[] }> };
+
+export default async function EventsPage({ searchParams }: EventsPageProps) {
+  const params = await searchParams;
+  const requested = Array.isArray(params.wpf347_23) ? params.wpf347_23[0] : params.wpf347_23 ?? (Array.isArray(params.tip) ? params.tip[0] : params.tip);
+  const initialEventType = requested === "Nuntă" || requested === "Botez" || requested === "Corporate" ? requested : "Corporate";
+  return <EventsExperience initialEventType={initialEventType} />;
 }

@@ -9,6 +9,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/meniu",
     "/evenimente",
     "/promotii",
+    "/oferte-craciun",
+    "/promotii/revelion-2027",
     "/rezervari",
     "/termeni",
     "/cookies",

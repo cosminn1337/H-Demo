@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { LOCATIONS, type LocationId } from "@/data/locations";
 import { PageHero } from "@/components/ui/PageHero";
+import { EventInquiryForm } from "@/components/events/EventInquiryForm";
 
 type EventType = "Nuntă" | "Botez" | "Corporate" | "Aniversare";
 
@@ -39,8 +40,8 @@ const EVENT_PACKAGES: Array<{
   },
 ];
 
-export default function EventsPage() {
-  const [eventType, setEventType] = useState<EventType>("Corporate");
+export default function EventsPage({ initialEventType = "Corporate" }: { initialEventType?: EventType }) {
+  const [eventType, setEventType] = useState<EventType>(initialEventType);
   const [locationId, setLocationId] = useState<LocationId>("uranus");
   const [guestsInput, setGuestsInput] = useState<string>("45");
   const [winterMomentsActive, setWinterMomentsActive] = useState<boolean>(true);
@@ -381,6 +382,9 @@ export default function EventsPage() {
           </div>
         </aside>
       </div>
+      <section id="solicitare-oferta" className="mt-12 scroll-mt-24" aria-label="Formular solicitare ofertă">
+        <EventInquiryForm initialType={eventType === "Botez" || eventType === "Corporate" ? eventType : "Nuntă"} />
+      </section>
       </div>
     </>
   );
