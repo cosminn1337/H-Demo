@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { CityName } from "@/data/locations";
 import { PROMOTIONS, type PromotionStatus } from "@/data/promotions";
+import { PageHero } from "@/components/ui/PageHero";
 
 const STATUS_TABS: Array<{ id: "all" | PromotionStatus; label: string }> = [
   { id: "all", label: "Toate" },
@@ -37,29 +38,14 @@ export default function PromotionsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="mb-10 flex flex-col justify-between gap-6 border-b border-[#12261E]/15 pb-8 lg:flex-row lg:items-end">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">
-            Oferte &amp; Fidelizare · Transparență editorială
-          </p>
-          <h1 className="mt-2 font-serif text-4xl font-semibold text-[#12261E] sm:text-5xl">
-            Promoții Hanu&apos; Berarilor
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#12261E]/75 sm:text-base">
-            Separăm clar campaniile curente și sezoniere de arhiva anilor trecuți, ca
-            oaspeții să vadă imediat ce este valabil astăzi.
-          </p>
-        </div>
-
-        <Link
-          href="/evenimente"
-          className="rounded-xl bg-[#12261E] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-amber-300 hover:bg-[#1B382C]"
-        >
-          Vezi oferta Winter Moments
-        </Link>
-      </div>
+    <>
+      <PageHero
+        eyebrow="Oferte & fidelizare · București & Cluj-Napoca"
+        title="Promoții Hanu' Berarilor"
+        description="Explorează ofertele active și sezoniere, apoi consultă arhiva campaniilor trecute."
+        actions={<Link href="/evenimente" className="inline-flex min-h-11 items-center rounded-full bg-amber-500 px-5 text-xs font-bold uppercase tracking-wider text-[#12261E] transition hover:bg-amber-400 motion-reduce:transition-none">Vezi oferta Winter Moments</Link>}
+      />
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
 
       {/* Filtre */}
       <div className="mb-8 flex flex-col justify-between gap-4 rounded-2xl border border-[#12261E]/15 bg-white p-4 sm:flex-row sm:items-center">
@@ -71,7 +57,7 @@ export default function PromotionsPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setStatusFilter(tab.id)}
-                className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                className={`min-h-10 rounded-full px-4 text-xs font-semibold transition-colors motion-reduce:transition-none ${
                   active
                     ? "bg-[#12261E] text-amber-300"
                     : "bg-[#FAF7F2] text-[#12261E]/80 hover:bg-[#12261E]/10"
@@ -89,7 +75,7 @@ export default function PromotionsPage() {
               key={city}
               type="button"
               onClick={() => setCityFilter(city)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-10 rounded-full px-3 text-xs font-semibold transition-colors motion-reduce:transition-none ${
                 cityFilter === city
                   ? "bg-amber-500 text-[#12261E]"
                   : "text-[#12261E]/75 hover:text-[#12261E]"
@@ -148,6 +134,7 @@ export default function PromotionsPage() {
           </article>
         ))}
       </section>
-    </div>
+      </div>
+    </>
   );
 }

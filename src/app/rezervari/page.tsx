@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { LOCATIONS, type LocationId } from "@/data/locations";
 import { MENU_ITEMS } from "@/data/menu";
 import { ReservationModal } from "@/components/booking/ReservationModal";
+import { PageHero } from "@/components/ui/PageHero";
 
 export const metadata: Metadata = {
   title: "Rezervări Online | Hanu' Berarilor",
@@ -54,30 +55,14 @@ async function ReservationsContent({ searchParams }: ReservationsPageProps) {
     .join(", ");
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-10 flex flex-col justify-between gap-6 border-b border-[#12261E]/15 pb-8 lg:flex-row lg:items-end">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">
-            Rezervări rapide · București &amp; Cluj-Napoca
-          </p>
-          <h1 className="mt-2 font-serif text-4xl font-semibold text-[#12261E] sm:text-5xl">
-            Rezervă o masă la han
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#12261E]/75 sm:text-base">
-            Formularul verifică automat programul fiecărei case, zilele speciale de
-            sărbători și redirecționează grupurile mari (15+ persoane) către oferta de
-            evenimente.
-          </p>
-        </div>
-
-        <Link
-          href="/meniu"
-          className="rounded-xl border border-[#12261E]/20 bg-white px-4 py-2.5 text-xs font-semibold text-[#12261E] hover:bg-[#FAF7F2]"
-        >
-          Explorează meniul înainte
-        </Link>
-      </div>
-
+    <>
+      <PageHero
+        eyebrow="Rezervări · București & Cluj-Napoca"
+        title="Rezervă o masă la han"
+        description="Alege locația, data și ora preferată. Solicitările pentru grupuri de 15 sau mai multe persoane continuă prin fluxul de evenimente."
+        actions={<Link href="/meniu" className="inline-flex min-h-11 items-center rounded-full border border-white/35 px-5 text-xs font-semibold text-white transition hover:border-amber-300 hover:text-amber-200 motion-reduce:transition-none">Explorează meniul</Link>}
+      />
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
         <div className="lg:col-span-7">
           <ReservationModal initialLocationId={initialLocationId} minimumDate={minimumDate} initialNotes={initialNotes} />
@@ -130,7 +115,8 @@ async function ReservationsContent({ searchParams }: ReservationsPageProps) {
           </div>
         </aside>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 

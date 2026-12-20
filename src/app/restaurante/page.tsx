@@ -2,30 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LocationDirectory } from "@/components/locations/LocationDirectory";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
+import { ARTISTIC_PROGRAM } from "@/data/artistic-program";
 
 export const metadata: Metadata = {
   title: "Restaurante | Descoperă cele patru case Hanu' Berarilor",
   description:
     "Alege dintre cele patru restaurante Hanu' Berarilor din București și Cluj-Napoca. Vezi programul, adresa, zonele și rezervă direct.",
 };
-
-const ARTISTIC_PROGRAM = [
-  {
-    name: "Casa Oprea Soare",
-    note: "Pian, vioară și dansuri populare",
-    rows: ["Marți · 19:30 — pian și vioară", "Miercuri · 20:30 — dansuri populare", "Joi · 19:30 — pian și vioară", "Sâmbătă · 20:30 — dansuri populare"],
-  },
-  {
-    name: "Casa Elena Lupescu",
-    note: "Muzică live în seri alese",
-    rows: ["Miercuri · 19:30 — Gheorghe Eduard", "Joi · 19:30 — pian", "Vineri · 19:30 — Arya Band", "Duminică · 14:30 — pian"],
-  },
-  {
-    name: "Uranus",
-    note: "Taraful Andrei Racu Band",
-    rows: ["Joi · 19:30", "Vineri · 19:30", "Sâmbătă · 19:30", "Duminică · 14:30 — program de prânz"],
-  },
-];
 
 export default function LocationsPage() {
   return (
@@ -69,7 +52,7 @@ export default function LocationsPage() {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-300">{schedule.note}</p>
                 <h3 className="mt-2 font-serif text-xl font-semibold">{schedule.name}</h3>
                 <ul className="mt-4 space-y-2 border-t border-white/10 pt-4 text-sm text-white/75">
-                  {schedule.rows.map((row) => <li key={row}>{row}</li>)}
+                  {schedule.performances.map((performance) => <li key={`${performance.weekday}-${performance.time}`}>{performance.dayLabel} · {performance.time} — {performance.activity}</li>)}
                 </ul>
               </article>
             ))}

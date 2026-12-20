@@ -2,20 +2,15 @@
 
 import Link from "next/link";
 import type { RestaurantLocation } from "@/data/locations";
+import { LOCATION_IMAGES } from "@/data/location-images";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
+import { Icon } from "@/components/ui/Icon";
 
 interface LocationCardProps {
   location: RestaurantLocation;
   holidaysExpanded: boolean;
   onToggleHolidays: () => void;
 }
-
-const LOCATION_IMAGES: Record<RestaurantLocation["id"], string> = {
-  uranus: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1100&q=85",
-  "oprea-soare": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1100&q=85",
-  "elena-lupescu": "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1100&q=85",
-  "palatul-mikes": "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1100&q=85",
-};
 
 export function LocationCard({ location, holidaysExpanded, onToggleHolidays }: LocationCardProps) {
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.address)}`;
@@ -72,8 +67,8 @@ export function LocationCard({ location, holidaysExpanded, onToggleHolidays }: L
 
         <div className="mt-auto grid grid-cols-[1fr_auto_auto] gap-2 border-t border-[#12261E]/10 pt-5">
           <Link href={`/rezervari?locatie=${location.id}`} className="flex min-h-11 items-center justify-center rounded-full bg-[#12261E] px-4 text-xs font-bold text-amber-300 transition hover:bg-[#1B382C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Rezervă o masă</Link>
-          <a href={`tel:${location.phone.replace(/\s+/g, "")}`} aria-label={`Sună la ${location.shortName}: ${location.phone}`} className="flex min-h-11 items-center justify-center rounded-full border border-[#12261E]/15 px-4 text-xs font-semibold text-[#12261E] transition hover:border-amber-700 hover:bg-amber-50">Sună</a>
-          <a href={mapUrl} target="_blank" rel="noreferrer" aria-label={`Deschide harta pentru ${location.shortName}`} className="flex min-h-11 items-center justify-center rounded-full border border-[#12261E]/15 px-4 text-xs font-semibold text-[#12261E] transition hover:border-amber-700 hover:bg-amber-50">Hartă</a>
+          <a href={`tel:${location.phone.replace(/\s+/g, "")}`} aria-label={`Sună la ${location.shortName}: ${location.phone}`} className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#12261E]/15 px-4 text-xs font-semibold text-[#12261E] transition hover:border-amber-700 hover:bg-amber-50 motion-reduce:transition-none"><Icon name="phone" size={14} />Sună</a>
+          <a href={mapUrl} target="_blank" rel="noreferrer" aria-label={`Deschide harta pentru ${location.shortName}`} className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#12261E]/15 px-4 text-xs font-semibold text-[#12261E] transition hover:border-amber-700 hover:bg-amber-50 motion-reduce:transition-none"><Icon name="map-pin" size={14} />Hartă</a>
         </div>
       </div>
     </article>

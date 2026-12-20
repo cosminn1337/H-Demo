@@ -5,6 +5,7 @@ import Link from "next/link";
 import { LOCATIONS, type CityName, type LocationId } from "@/data/locations";
 import type { MenuItem, MenuSelection } from "@/data/menu";
 import { MenuExplorer } from "@/components/menu/MenuExplorer";
+import { PageHero } from "@/components/ui/PageHero";
 
 interface MenuExperienceProps {
   items: MenuItem[];
@@ -47,18 +48,12 @@ export function MenuExperience({ items }: MenuExperienceProps) {
 
   return (
     <div className="pb-20">
-      <section className="bg-[#12261E] text-[#FAF7F2]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div className="max-w-3xl">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300">De la bucătăria Hanului</p>
-              <h1 className="mt-3 font-serif text-4xl font-medium leading-tight sm:text-5xl">Bucate de casă.<br className="hidden sm:block" /> Bere bună la masă.</h1>
-              <p className="mt-4 max-w-2xl text-sm leading-6 text-white/75 sm:text-base">Alege casa pe care vrei s-o vizitezi și descoperă preparatele și recomandările ei.</p>
-            </div>
-            <Link href={bookingHref} className="inline-flex min-h-12 items-center justify-center rounded-full bg-amber-500 px-6 text-sm font-bold text-[#12261E] transition hover:-translate-y-0.5 hover:bg-amber-400">Rezervă la {selectedLocation.shortName}</Link>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow={`Din bucătăria Hanului · ${selectedLocation.city}`}
+        title="Bucate de casă. Bere bună la masă."
+        description="Alege casa pe care vrei s-o vizitezi și descoperă preparatele și recomandările ei."
+        actions={<Link href={bookingHref} className="inline-flex min-h-11 items-center justify-center rounded-full bg-amber-500 px-5 text-xs font-bold text-[#12261E] transition hover:bg-amber-400 motion-reduce:transition-none">Rezervă la {selectedLocation.shortName}</Link>}
+      />
 
       <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <div className="rounded-2xl border border-[#12261E]/10 bg-white px-5 py-5 shadow-sm sm:px-7">
@@ -121,7 +116,7 @@ export function MenuExperience({ items }: MenuExperienceProps) {
         {hasUnverifiedItems && (
           <div role="note" className="mb-6 flex gap-3 rounded-2xl border border-amber-500/30 bg-amber-50 px-4 py-3.5 text-xs leading-5 text-amber-950">
             <span aria-hidden="true" className="font-bold">i</span>
-            <p><strong>Meniu demonstrativ.</strong> Aceste preparate sunt încă grupate după oraș. Disponibilitatea și prețurile pentru {selectedLocation.shortName} vor fi confirmate când introducem meniul acestei locații.</p>
+            <p><strong>Disponibilitate de confirmat.</strong> Unele preparate sunt încă grupate după oraș. Verifică disponibilitatea și prețul direct la {selectedLocation.shortName}.</p>
           </div>
         )}
         {locationItems.length === 0 && (

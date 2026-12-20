@@ -13,6 +13,8 @@ import {
   getHolidayInfoForDate,
   validateReservationInput,
 } from "@/lib/validation";
+import { Icon } from "@/components/ui/Icon";
+import { hasArtisticPerformance } from "@/data/artistic-program";
 
 interface ReservationModalProps {
   initialLocationId?: LocationId;
@@ -21,6 +23,8 @@ interface ReservationModalProps {
   onClose?: () => void;
   compact?: boolean;
 }
+
+const PREFERRED_TIME_CHOICES = ["12:00", "13:30", "18:30", "19:30", "20:00"];
 
 export function ReservationModal({
   initialLocationId = "uranus",
@@ -56,6 +60,9 @@ export function ReservationModal({
     [date, location]
   );
   const serviceHours = getHoursForDate(date, location) ?? location.hours;
+  const suggestedTimes = [...new Set([serviceHours.open, ...PREFERRED_TIME_CHOICES, time])]
+    .filter((suggestedTime) => suggestedTime >= serviceHours.open && suggestedTime <= serviceHours.close && suggestedTime !== "24:00")
+    .sort();
 
   const validation = useMemo(
     () =>
@@ -266,7 +273,7 @@ export function ReservationModal({
         </div>
 
         {/* Dată, Ora, Persoane */}
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <label
               htmlFor="res-date"
@@ -289,25 +296,26 @@ export function ReservationModal({
 
           <div>
             <label
-              htmlFor="res-time"
               className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/80"
             >
-              {holidayInfo?.isClosed ? "Restaurant închis în această zi" : `Ora (${serviceHours.open}–${serviceHours.close})`}
+              Ora preferată
             </label>
-            <input
-              id="res-time"
-              type="time"
-              value={time}
-              required
-              disabled={holidayInfo?.isClosed === true}
-              min={serviceHours.open}
-              max={serviceHours.close === "24:00" ? "23:59" : serviceHours.close}
-              onChange={(e) => {
-                setTime(e.target.value);
-                setSubmitted(false);
-              }}
-              className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#12261E] focus:border-amber-600 focus:outline-none"
-            />
+            {holidayInfo?.isClosed ? (
+              <p className="mt-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-900">Restaurant închis în această zi</p>
+            ) : (
+              <>
+                <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Alege o oră preferată">
+                  {suggestedTimes.map((suggestedTime) => (
+                    <button key={suggestedTime} type="button" aria-pressed={time === suggestedTime} onClick={() => { setTime(suggestedTime); setSubmitted(false); }} className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors motion-reduce:transition-none ${time === suggestedTime ? "border-[#12261E] bg-[#12261E] text-amber-300" : "border-[#12261E]/15 bg-[#FAF7F2] text-[#12261E]/75 hover:border-amber-600"}`}>
+                      {hasArtisticPerformance(locationId, date, suggestedTime) ? <Icon name="music" size={13} /> : <Icon name="clock" size={13} />}{suggestedTime}
+                    </button>
+                  ))}
+                  <label className="sr-only" htmlFor="res-time">Alege o altă oră</label>
+                  <input id="res-time" type="time" value={time} required min={serviceHours.open} max={serviceHours.close === "24:00" ? "23:59" : serviceHours.close} onChange={(e) => { setTime(e.target.value); setSubmitted(false); }} className="min-h-10 rounded-full border border-[#12261E]/15 bg-white px-3 text-xs text-[#12261E] focus:border-amber-600 focus:outline-none" />
+                </div>
+                <p className="mt-2 text-[11px] leading-5 text-[#12261E]/55">Intervalul preferat este confirmat de restaurant după trimiterea solicitării.</p>
+              </>
+            )}
           </div>
 
           <div>
@@ -480,7 +488,7 @@ export function ReservationModal({
           {validation.shouldRedirectToEvents ? (
             <Link
               href="/evenimente"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#12261E] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-amber-300 hover:bg-[#1B382C]"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#12261E] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-amber-300 transition hover:bg-[#1B382C] motion-reduce:transition-none"
             >
               Vezi opțiunile pentru evenimente
             </Link>
@@ -488,7 +496,7 @@ export function ReservationModal({
             <button
               type="submit"
               disabled={holidayInfo?.isClosed === true}
-              className="min-h-11 rounded-xl bg-[#12261E] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-amber-300 hover:bg-[#1B382C] disabled:cursor-not-allowed disabled:opacity-45"
+              className="min-h-11 rounded-full bg-[#12261E] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-amber-300 transition hover:bg-[#1B382C] disabled:cursor-not-allowed disabled:opacity-45 motion-reduce:transition-none"
             >
               {holidayInfo?.isClosed ? "Restaurantul este închis" : "Pregătește cererea"}
             </button>

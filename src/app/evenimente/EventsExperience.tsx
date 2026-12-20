@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { LOCATIONS, type LocationId } from "@/data/locations";
+import { PageHero } from "@/components/ui/PageHero";
 
 type EventType = "Nuntă" | "Botez" | "Corporate" | "Aniversare";
 
@@ -80,38 +81,27 @@ export default function EventsPage() {
   }, [guests, selectedPackage.basePricePerGuest, discountRate, depositRate]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="mb-10 flex flex-col justify-between gap-6 border-b border-[#12261E]/15 pb-8 lg:flex-row lg:items-end">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">
-            Evenimente &amp; Ospitalitate · București &amp; Cluj-Napoca
-          </p>
-          <h1 className="mt-2 font-serif text-4xl font-semibold text-[#12261E] sm:text-5xl">
-            Evenimente cu caracter la Han
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#12261E]/75 sm:text-base">
-            Nunți, botezuri, cine corporate și aniversări în clădiri cu istorie. Estimează
-            rapid bugetul și verifică eligibilitatea pentru{" "}
-            <strong className="text-[#12261E]">Winter Moments 2027</strong>.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
+    <>
+      <PageHero
+        eyebrow="Evenimente & ospitalitate · București & Cluj-Napoca"
+        title="Evenimente cu caracter la Han"
+        description="Nunți, botezuri, cine corporate și aniversări în clădiri cu istorie. Estimează bugetul și verifică oferta Winter Moments 2027."
+        actions={<>
           <Link
             href="/restaurante"
-            className="rounded-xl border border-[#12261E]/20 bg-white px-4 py-2.5 text-xs font-semibold text-[#12261E] hover:bg-[#FAF7F2]"
+            className="inline-flex min-h-11 items-center rounded-full border border-white/35 px-5 text-xs font-semibold text-white transition hover:border-amber-300 hover:text-amber-200 motion-reduce:transition-none"
           >
             Capacități pe locație
           </Link>
           <Link
             href="/rezervari"
-            className="rounded-xl bg-[#12261E] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-amber-300 hover:bg-[#1B382C]"
+            className="inline-flex min-h-11 items-center rounded-full bg-amber-500 px-5 text-xs font-bold uppercase tracking-wider text-[#12261E] transition hover:bg-amber-400 motion-reduce:transition-none"
           >
             Rezervă o masă mică
           </Link>
-        </div>
-      </div>
+        </>}
+      />
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
 
       {/* Pachete */}
       <section aria-label="Tipuri de evenimente" className="mb-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
@@ -241,6 +231,15 @@ export default function EventsPage() {
                   }}
                   className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-4 py-2.5 text-sm text-[#12261E]"
                 />
+                <div className="mt-3 flex items-center gap-3">
+                  <input type="range" min={15} max={selectedLocation.capacityEvents} step={1} value={Math.min(selectedLocation.capacityEvents, Math.max(15, guests || 15))} aria-label="Ajustează numărul de invitați" onChange={(e) => setGuestsInput(e.target.value)} className="h-2 min-w-0 flex-1 cursor-pointer accent-amber-600" />
+                  <output className="min-w-20 text-right text-xs font-semibold tabular-nums text-[#12261E]/65">{Math.min(selectedLocation.capacityEvents, Math.max(15, guests || 15))} / {selectedLocation.capacityEvents}</output>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2" aria-label="Alege rapid numărul de invitați">
+                  {[30, 50, 100, 150].map((preset) => (
+                    <button key={preset} type="button" disabled={preset > selectedLocation.capacityEvents} aria-pressed={guests === preset} onClick={() => setGuestsInput(String(preset))} className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-35 ${guests === preset ? "border-[#12261E] bg-[#12261E] text-amber-300" : "border-[#12261E]/15 text-[#12261E]/70 hover:border-amber-600"}`}>{preset} invitați</button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -307,7 +306,7 @@ export default function EventsPage() {
                     href={`mailto:${selectedLocation.eventManager.email}?subject=${encodeURIComponent(
                       `Cerere ofertă ${eventType} - ${selectedLocation.shortName} (${guests} inv.)`
                     )}`}
-                    className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-[#12261E] hover:bg-amber-400"
+                    className="rounded-full bg-amber-500 px-5 py-2.5 font-semibold text-[#12261E] transition hover:bg-amber-400 motion-reduce:transition-none"
                   >
                     Cere ofertă pe email
                   </a>
@@ -316,7 +315,7 @@ export default function EventsPage() {
                     href={`mailto:${selectedLocation.email}?subject=${encodeURIComponent(
                       `Cerere ofertă ${eventType} - ${selectedLocation.shortName}`
                     )}`}
-                    className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-[#12261E] hover:bg-amber-400"
+                    className="rounded-full bg-amber-500 px-5 py-2.5 font-semibold text-[#12261E] transition hover:bg-amber-400 motion-reduce:transition-none"
                   >
                     Contactează locația
                   </a>
@@ -382,6 +381,7 @@ export default function EventsPage() {
           </div>
         </aside>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

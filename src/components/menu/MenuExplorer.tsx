@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { LocationId } from "@/data/locations";
+import { Icon } from "@/components/ui/Icon";
 import {
   MENU_CATEGORIES,
   type DietaryTag,
@@ -69,6 +70,10 @@ export function MenuExplorer({ items, locationId, locationName, onSelectionChang
       return true;
     });
   }, [items, categoryFilter, tagFilter, searchQuery]);
+
+  const displayedItems = useMemo(() => categoryFilter === "all"
+    ? [...filteredItems].sort((left, right) => MENU_CATEGORIES.indexOf(left.category) - MENU_CATEGORIES.indexOf(right.category))
+    : filteredItems, [filteredItems, categoryFilter]);
 
   const selectedItems = useMemo(
     () => items.filter((item) => selectedIds.includes(item.id)),
@@ -151,12 +156,31 @@ export function MenuExplorer({ items, locationId, locationName, onSelectionChang
           </div>
         </div>
 
-        {/* Categorii */}
-        <div className="mt-5 flex flex-wrap gap-2 border-t border-[#12261E]/10 pt-4">
+        {/* Etichete dietetice / recomandări */}
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#12261E]/10 pt-4">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#12261E]/60">Etichete:</span>
           <button
             type="button"
+            aria-pressed={tagFilter === "all"}
+            onClick={() => setTagFilter("all")}
+            className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${tagFilter === "all" ? "border-[#12261E] bg-[#12261E] text-white" : "border-[#12261E]/15 text-[#12261E]/75 hover:border-[#12261E]/40"}`}
+          >Oricare</button>
+          {availableTags.map((tag) => {
+            const active = tagFilter === tag;
+            const iconName = tag === "Picant" ? "flame" : tag === "Vegetarian" || tag === "De Post" ? "leaf" : "utensils";
+            return <button key={tag} type="button" aria-pressed={active} onClick={() => setTagFilter(tag)} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors ${active ? "border-[#12261E] bg-[#12261E] text-white" : "border-[#12261E]/15 text-[#12261E]/75 hover:border-[#12261E]/40"}`}><Icon name={iconName} size={13} />{tag}</button>;
+          })}
+        </div>
+      </section>
+
+      {/* Categorii fixate în partea de sus pe mobil */}
+      <nav aria-label="Categorii din meniu" className="sticky top-[68px] z-30 -mx-4 overflow-x-auto border-y border-[#12261E]/10 bg-[#FAF7F2]/95 px-4 py-3 shadow-sm backdrop-blur sm:mx-0 sm:rounded-2xl sm:border md:static md:overflow-visible md:shadow-none">
+        <div className="flex w-max min-w-full gap-2 md:w-auto md:flex-wrap">
+          <button
+            type="button"
+            aria-pressed={categoryFilter === "all"}
             onClick={() => setCategoryFilter("all")}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+            className={`min-h-9 shrink-0 rounded-full px-3.5 text-xs font-semibold transition-colors motion-reduce:transition-none ${
               categoryFilter === "all"
                 ? "bg-amber-500 text-[#12261E]"
                 : "bg-[#FAF7F2] text-[#12261E]/80 hover:bg-[#12261E]/10"
@@ -170,8 +194,9 @@ export function MenuExplorer({ items, locationId, locationName, onSelectionChang
               <button
                 key={category}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setCategoryFilter(category)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                className={`min-h-9 shrink-0 rounded-full px-3.5 text-xs font-semibold transition-colors motion-reduce:transition-none ${
                   active
                     ? "bg-amber-500 text-[#12261E]"
                     : "bg-[#FAF7F2] text-[#12261E]/80 hover:bg-[#12261E]/10"
@@ -182,48 +207,13 @@ export function MenuExplorer({ items, locationId, locationName, onSelectionChang
             );
           })}
         </div>
-
-        {/* Tag-uri dietetice / recomandări */}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#12261E]/60">
-            Etichete:
-          </span>
-          <button
-            type="button"
-            onClick={() => setTagFilter("all")}
-            className={`rounded-lg border px-2.5 py-1 text-xs transition-colors ${
-              tagFilter === "all"
-                ? "border-[#12261E] bg-[#12261E] text-white"
-                : "border-[#12261E]/15 text-[#12261E]/75 hover:border-[#12261E]/40"
-            }`}
-          >
-            Oricare
-          </button>
-          {availableTags.map((tag) => {
-            const active = tagFilter === tag;
-            return (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => setTagFilter(tag)}
-                className={`rounded-lg border px-2.5 py-1 text-xs transition-colors ${
-                  active
-                    ? "border-[#12261E] bg-[#12261E] text-white"
-                    : "border-[#12261E]/15 text-[#12261E]/75 hover:border-[#12261E]/40"
-                }`}
-              >
-                {tag}
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      </nav>
 
       {/* Bară rezumat selecție „Notează pentru masă” */}
       {selectedItems.length > 0 && (
         <section
           aria-live="polite"
-          className="flex flex-col justify-between gap-4 rounded-2xl border border-amber-500/40 bg-[#12261E] px-5 py-4 text-[#FAF7F2] sm:flex-row sm:items-center"
+          className="sticky bottom-3 z-30 flex flex-col justify-between gap-4 rounded-2xl border border-amber-500/40 bg-[#12261E]/[.98] px-5 py-4 text-[#FAF7F2] shadow-[0_12px_42px_rgba(9,24,17,0.24)] backdrop-blur sm:static sm:flex-row sm:items-center sm:shadow-sm"
         >
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
@@ -283,24 +273,27 @@ export function MenuExplorer({ items, locationId, locationName, onSelectionChang
           </div>
         ) : (
           <div className="grid gap-5 md:grid-cols-2">
-            {filteredItems.map((item) => {
+            {displayedItems.map((item, index) => {
               const isSelected = selectedIds.includes(item.id);
               const selectedOption = item.priceOptions?.find((option) => option.label === selectedVariants[item.id]) ?? item.priceOptions?.[0];
+              const startsCategory = index === 0 || displayedItems[index - 1]?.category !== item.category;
               return (
+                <div key={item.id} className="contents">
+                {categoryFilter === "all" && startsCategory && <h3 className="col-span-full mt-5 border-b border-[#12261E]/10 pb-2 font-serif text-2xl font-semibold text-[#12261E] first:mt-0">{item.category}</h3>}
                 <article
-                  key={item.id}
-                  className={`flex flex-col justify-between rounded-2xl border p-6 transition-colors ${
+                  className={`flex flex-col justify-between rounded-2xl border p-6 transition duration-300 hover:-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none ${
                     isSelected
                       ? "border-amber-500 bg-amber-50/40 shadow-sm"
-                      : "border-[#12261E]/15 bg-white hover:border-amber-500/50"
+                      : item.tags.includes("Recomandarea Bucătarului") || item.tags.includes("Pentru 2+ persoane")
+                        ? "border-amber-500/30 bg-white shadow-sm hover:border-amber-500/60"
+                        : "border-[#12261E]/15 bg-white hover:border-amber-500/50"
                   }`}
                 >
                   <div>
+                    {(item.tags.includes("Recomandarea Bucătarului") || item.tags.includes("Pentru 2+ persoane")) && <div className="mb-3 flex flex-wrap gap-1.5">{item.tags.filter((tag) => tag === "Recomandarea Bucătarului" || tag === "Pentru 2+ persoane").map((tag) => <span key={tag} className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${tag === "Recomandarea Bucătarului" ? "bg-[#12261E] text-amber-300" : "bg-amber-50 text-amber-950 ring-1 ring-amber-600/20"}`}><Icon name="utensils" size={12} />{tag}</span>)}</div>}
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-700">
-                          {item.category}{item.weight ? ` · ${item.weight}` : ""}
-                        </span>
+                        {(item.weight || categoryFilter !== "all") && <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-700">{categoryFilter === "all" ? item.weight : `${item.category}${item.weight ? ` · ${item.weight}` : ""}`}</span>}
                         <h3 className="mt-1 font-serif text-xl font-semibold text-[#12261E]">
                           {item.name}
                         </h3>
@@ -333,7 +326,7 @@ export function MenuExplorer({ items, locationId, locationName, onSelectionChang
 
                     {/* Tag-uri */}
                     <div className="mt-4 flex flex-wrap gap-1.5">
-                      {item.tags.map((tag) => (
+                      {item.tags.filter((tag) => tag !== "Recomandarea Bucătarului" && tag !== "Pentru 2+ persoane").map((tag) => (
                         <span
                           key={tag}
                           className="rounded-md bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-medium text-[#12261E] ring-1 ring-[#12261E]/10"
@@ -342,14 +335,14 @@ export function MenuExplorer({ items, locationId, locationName, onSelectionChang
                         </span>
                       ))}
                       <span className={`rounded-md px-2.5 py-1 text-[11px] ${item.locationIds ? "bg-emerald-950/5 text-[#12261E]/75" : "bg-amber-50 text-amber-900"}`}>
-                        {item.locationIds ? "Disponibilitate confirmată" : `Demo · oraș: ${item.cities.join(" · ")}`}
+                        {item.locationIds ? "Disponibilitate confirmată" : `De confirmat · ${item.cities.join(" · ")}`}
                       </span>
                     </div>
 
                     {/* Pairing bere + preparat */}
                     {item.beerPairing && (
                       <div className="mt-4 rounded-xl border border-amber-500/25 bg-[#FAF7F2] px-3.5 py-2.5 text-xs text-[#12261E]">
-                        <span className="font-semibold text-amber-800">Sugestie de pairing: </span>
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800"><Icon name="beer" size={13} />Sugestie de pairing: </span>
                         {item.beerPairing}
                       </div>
                     )}
@@ -374,6 +367,7 @@ export function MenuExplorer({ items, locationId, locationName, onSelectionChang
                     </button>
                   </div>
                 </article>
+                </div>
               );
             })}
           </div>
