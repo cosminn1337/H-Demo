@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { MENU_ITEMS, type MenuItem } from "@/data/menu";
 import { LOCATIONS, type LocationId } from "@/data/locations";
-import { useLocale } from "@/lib/i18n";
+import { useLocale } from "@/lib/useLocale";
 
 function normalizedName(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

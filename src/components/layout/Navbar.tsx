@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { LOCATIONS } from "@/data/locations";
-import { NAV_COPY, useLocale } from "@/lib/i18n";
+import { NAV_COPY } from "@/lib/nav-copy";
+import { useLocale } from "@/lib/useLocale";
 
 const NAV_LINKS = [
   { href: "/", key: "home" },

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ARTISTIC_PROGRAM } from "@/data/artistic-program";
 import type { LocationId, Weekday } from "@/data/locations";
-import { useLocale } from "@/lib/i18n";
+import { useLocale } from "@/lib/useLocale";
 
 const WEEKDAYS: Weekday[] = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 type ProgramTab = "upcoming" | LocationId;

@@ -3,7 +3,7 @@ import type { RestaurantLocation } from "@/data/locations";
 import { LOCATION_IMAGES } from "@/data/location-images";
 import { Icon } from "@/components/ui/Icon";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
-import { useLocale } from "@/lib/i18n";
+import { useLocale } from "@/lib/useLocale";
 
 interface HomeLocationCardProps {
   location: RestaurantLocation;

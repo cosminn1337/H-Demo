@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getPerformancesForDate } from "@/data/artistic-program";
 import type { LocationId } from "@/data/locations";
-import { useLocale } from "@/lib/i18n";
+import { useLocale } from "@/lib/useLocale";
 
 interface AdaptiveHeroStatusProps {
   breakfastLocationIds: LocationId[];

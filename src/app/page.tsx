@@ -10,7 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import { AdaptiveHeroStatus } from "@/components/ui/AdaptiveHeroStatus";
 import { GroupMealConfigurator } from "@/components/menu/GroupMealConfigurator";
 import { UpcomingArtisticShows } from "@/components/events/UpcomingArtisticShows";
-import { useLocale } from "@/lib/i18n";
+import { useLocale } from "@/lib/useLocale";
 
 export default function HomePage() {
   const { locale } = useLocale();
