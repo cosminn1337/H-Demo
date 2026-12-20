@@ -4,9 +4,9 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { LOCATIONS, type LocationId } from "@/data/locations";
 import { PageHero } from "@/components/ui/PageHero";
-import { EventInquiryForm } from "@/components/events/EventInquiryForm";
+import { EventInquiryForm, type InquiryEventType } from "@/components/events/EventInquiryForm";
 
-type EventType = "Nuntă" | "Botez" | "Corporate" | "Aniversare";
+type EventType = InquiryEventType;
 
 const EVENT_PACKAGES: Array<{
   type: EventType;
@@ -383,7 +383,7 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
         </aside>
       </div>
       <section id="solicitare-oferta" className="mt-12 scroll-mt-24" aria-label="Formular solicitare ofertă">
-        <EventInquiryForm initialType={eventType === "Botez" || eventType === "Corporate" ? eventType : "Nuntă"} />
+        <EventInquiryForm initialType={eventType} selectedType={eventType} onTypeChange={setEventType} />
       </section>
       </div>
     </>

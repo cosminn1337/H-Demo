@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import EventsExperience from "./EventsExperience";
+import type { InquiryEventType } from "@/components/events/EventInquiryForm";
 
 export const metadata: Metadata = {
   title: "Evenimente la Hanu' Berarilor | Nunți, botezuri și corporate",
@@ -8,9 +10,18 @@ export const metadata: Metadata = {
 
 type EventsPageProps = { searchParams: Promise<{ wpf347_23?: string | string[]; tip?: string | string[] }> };
 
-export default async function EventsPage({ searchParams }: EventsPageProps) {
+export default function EventsPage(props: EventsPageProps) {
+  return (
+    <Suspense fallback={<div className="mx-auto min-h-[50vh] max-w-7xl px-4 py-12 sm:px-6 lg:px-8" aria-live="polite"><div className="h-10 w-72 animate-pulse rounded-lg bg-[#12261E]/10" /><div className="mt-8 h-96 animate-pulse rounded-2xl bg-white" /></div>}>
+      <EventsContent {...props} />
+    </Suspense>
+  );
+}
+
+async function EventsContent({ searchParams }: EventsPageProps) {
   const params = await searchParams;
   const requested = Array.isArray(params.wpf347_23) ? params.wpf347_23[0] : params.wpf347_23 ?? (Array.isArray(params.tip) ? params.tip[0] : params.tip);
-  const initialEventType = requested === "Nuntă" || requested === "Botez" || requested === "Corporate" ? requested : "Corporate";
+  const allowedTypes: InquiryEventType[] = ["Nuntă", "Botez", "Corporate", "Majorat", "Zi de naștere", "Cununie", "Aniversare", "Alt tip"];
+  const initialEventType: InquiryEventType = allowedTypes.includes(requested as InquiryEventType) ? requested as InquiryEventType : "Corporate";
   return <EventsExperience initialEventType={initialEventType} />;
 }
