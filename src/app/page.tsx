@@ -133,9 +133,9 @@ export default function HomePage() {
               </div>
 
               {item.beerPairing && (
-                <div className="mt-4 rounded-xl border border-amber-500/25 bg-[#FAF7F2] px-4 py-2.5 text-xs text-[#12261E]">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800"><Icon name="beer" size={14} /> {en ? "Beer pairing: " : "Bere potrivită: "}</span>
-                  {en ? ({ "metru-mici": "Ursus Premium lager — balanced and refreshing with grilled mici.", "burger-wagyu": "Peroni Nastro Azzurro — a light lager with a clean finish.", sarmale: "Kozel Dark — subtle malt notes complement the polenta.", "ciolan-porc": "Ursus Black — dark beer with roasted malt notes." }[item.id] ?? item.beerPairing) : item.beerPairing}
+                <div className="mt-4 rounded-xl border border-amber-500/25 bg-[#FAF7F2] px-4 py-3 text-xs leading-relaxed text-[#12261E]">
+                  <span className="flex items-center gap-1.5 font-semibold text-amber-800"><Icon name="beer" size={14} /> {en ? "Beer pairing" : "Bere potrivită"}</span>
+                  <span className="mt-1 block">{en ? ({ "metru-mici": "Ursus Premium lager — balanced and refreshing with grilled mici.", "burger-wagyu": "Peroni Nastro Azzurro — a light lager with a clean finish.", sarmale: "Kozel Dark — subtle malt notes complement the polenta.", "ciolan-porc": "Ursus Black — dark beer with roasted malt notes." }[item.id] ?? item.beerPairing) : item.beerPairing}</span>
                 </div>
               )}
             </article>
