@@ -36,7 +36,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ro" className={`${fraunces.variable} ${jakarta.variable}`}>
+    <html lang="ro" data-scroll-behavior="smooth" className={`${fraunces.variable} ${jakarta.variable}`}>
       <body className="min-h-screen bg-[#FAF7F2] font-sans text-[#12261E] antialiased flex flex-col">
         <LocaleProvider>
           <Navbar />
