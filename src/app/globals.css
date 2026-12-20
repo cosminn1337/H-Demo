@@ -27,6 +27,7 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   a, button { transition-duration: 180ms; }
+  button:not(:disabled):active, a:active { transform: scale(0.98); }
 }
 
 @media (max-width: 767px) {

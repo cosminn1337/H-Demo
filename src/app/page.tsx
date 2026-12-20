@@ -6,6 +6,9 @@ import { PROMOTIONS } from "@/data/promotions";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { HomeLocationCard } from "@/components/locations/HomeLocationCard";
 import { Icon } from "@/components/ui/Icon";
+import { AdaptiveHeroStatus } from "@/components/ui/AdaptiveHeroStatus";
+import { GroupMealConfigurator } from "@/components/menu/GroupMealConfigurator";
+import { UpcomingArtisticShows } from "@/components/events/UpcomingArtisticShows";
 
 export const metadata: Metadata = {
   title: "Hanu' Berarilor — Berării Gastronomice | București & Cluj-Napoca",
@@ -14,6 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
+  const breakfastLocationIds = LOCATIONS.filter((location) => MENU_ITEMS.some((item) => item.category === "Mic dejun" && item.locationIds?.includes(location.id))).map((location) => location.id);
   const featuredMenu = MENU_ITEMS
     .filter((item) => item.locationIds?.includes("uranus") && (item.tags.includes("Recomandarea Bucătarului") || item.tags.includes("Pentru 2+ persoane") || item.beerPairing))
     .sort((a, b) => Number(Boolean(b.tags.includes("Recomandarea Bucătarului"))) - Number(Boolean(a.tags.includes("Recomandarea Bucătarului"))))
@@ -40,6 +44,7 @@ export default function HomePage() {
             <p className="mt-6 max-w-xl text-base leading-7 text-white/80 sm:text-lg">
               Case cu istorie, bucate românești și bere rece la halbă. Te așteptăm să trăiești gustul ospitalității adevărate.
             </p>
+            <AdaptiveHeroStatus breakfastLocationIds={breakfastLocationIds} />
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link href="/rezervari" className="rounded-full bg-amber-500 px-7 py-4 text-sm font-bold text-[#12261E] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-amber-400">Rezervă o masă <span aria-hidden="true">↗</span></Link>
               <Link href="/meniu" className="rounded-full border border-white/45 px-7 py-4 text-sm font-semibold text-white backdrop-blur transition hover:border-amber-300 hover:text-amber-200">Descoperă meniul</Link>
@@ -132,6 +137,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      <GroupMealConfigurator />
+
       {/* 4. Promoții active & sezoniere */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl border border-[#12261E]/15 bg-white p-7 shadow-sm sm:p-10">
@@ -209,6 +216,7 @@ export default function HomePage() {
               </article>
             ))}
           </div>
+          <div className="lg:col-span-2"><p className="mt-7 text-xs font-semibold uppercase tracking-[.16em] text-amber-300">Următoarele seri programate · rezervă direct la ora spectacolului</p><UpcomingArtisticShows /></div>
         </div>
       </section>
 

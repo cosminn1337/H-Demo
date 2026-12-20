@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LocationDirectory } from "@/components/locations/LocationDirectory";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { ARTISTIC_PROGRAM } from "@/data/artistic-program";
+import { UpcomingArtisticShows } from "@/components/events/UpcomingArtisticShows";
 
 export const metadata: Metadata = {
   title: "Restaurante | Descoperă cele patru case Hanu' Berarilor",
@@ -57,6 +58,7 @@ export default function LocationsPage() {
               </article>
             ))}
           </div>
+          <div className="mt-8"><p className="text-xs font-semibold uppercase tracking-wider text-amber-300">Rezervă direct la ora spectacolului</p><UpcomingArtisticShows /></div>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-400/20 bg-white/[0.04] p-5">
             <p className="text-sm text-white/80">Ai găsit seara potrivită? Rezervă din timp.</p>
             <Link href="/rezervari" className="rounded-full bg-amber-500 px-5 py-3 text-xs font-bold text-[#12261E] hover:bg-amber-400">Rezervă o masă</Link>

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 type ReservationsPageProps = {
-  searchParams: Promise<{ locatie?: string | string[]; preparate?: string | string[] }>;
+  searchParams: Promise<{ locatie?: string | string[]; preparate?: string | string[]; data?: string | string[]; ora?: string | string[]; persoane?: string | string[] }>;
 };
 
 export default function ReservationsPage(props: ReservationsPageProps) {
@@ -38,6 +38,12 @@ async function ReservationsContent({ searchParams }: ReservationsPageProps) {
   }).formatToParts(new Date());
   const localDate = Object.fromEntries(dateParts.map(({ type, value }) => [type, value]));
   const minimumDate = `${localDate.year}-${localDate.month}-${localDate.day}`;
+  const requestedDate = Array.isArray(params.data) ? params.data[0] : params.data;
+  const initialDate = requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) && requestedDate >= minimumDate ? requestedDate : minimumDate;
+  const requestedTime = Array.isArray(params.ora) ? params.ora[0] : params.ora;
+  const initialTime = requestedTime && /^\d{2}:\d{2}$/.test(requestedTime) ? requestedTime : undefined;
+  const requestedGuests = Number.parseInt(Array.isArray(params.persoane) ? params.persoane[0] ?? "" : params.persoane ?? "", 10);
+  const initialGuests = Number.isFinite(requestedGuests) ? Math.min(60, Math.max(1, requestedGuests)) : 4;
   const requestedSelections = (Array.isArray(params.preparate) ? params.preparate.join(",") : (params.preparate ?? ""))
     .split(",")
     .map((selection) => {
@@ -65,7 +71,7 @@ async function ReservationsContent({ searchParams }: ReservationsPageProps) {
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
         <div className="lg:col-span-7">
-          <ReservationModal initialLocationId={initialLocationId} minimumDate={minimumDate} initialNotes={initialNotes} />
+          <ReservationModal initialLocationId={initialLocationId} initialDate={initialDate} initialTime={initialTime} initialGuests={initialGuests} minimumDate={minimumDate} initialNotes={initialNotes} />
         </div>
 
         <aside className="space-y-4 lg:col-span-5">

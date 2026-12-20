@@ -18,6 +18,9 @@ import { hasArtisticPerformance } from "@/data/artistic-program";
 
 interface ReservationModalProps {
   initialLocationId?: LocationId;
+  initialDate?: string;
+  initialTime?: string;
+  initialGuests?: number;
   minimumDate: string;
   initialNotes?: string;
   onClose?: () => void;
@@ -27,16 +30,24 @@ interface ReservationModalProps {
 const PREFERRED_TIME_CHOICES = ["12:00", "13:30", "18:30", "19:30", "20:00"];
 
 export function ReservationModal({
-  initialLocationId = "uranus",
   minimumDate,
+  initialLocationId = "uranus",
+  initialDate = minimumDate,
+  initialTime,
+  initialGuests = 4,
   initialNotes = "",
   onClose,
   compact = false,
 }: ReservationModalProps) {
   const [locationId, setLocationId] = useState<LocationId>(initialLocationId);
-  const [date, setDate] = useState<string>(minimumDate);
-  const [time, setTime] = useState<string>(() => getLocationById(initialLocationId).hours.open);
-  const [guestsInput, setGuestsInput] = useState<string>("4");
+  const [date, setDate] = useState<string>(initialDate);
+  const [time, setTime] = useState<string>(() => {
+    const location = getLocationById(initialLocationId);
+    const hours = getHoursForDate(initialDate, location) ?? location.hours;
+    return initialTime && initialTime >= hours.open && initialTime < hours.close ? initialTime : hours.open;
+  });
+  const [customTimeOpen, setCustomTimeOpen] = useState<boolean>(false);
+  const [guestsInput, setGuestsInput] = useState<string>(String(initialGuests));
   const [zone, setZone] = useState<DiningZone>("Salon");
   const [fullName, setFullName] = useState<string>("");
   const [phone, setPhone] = useState<string>("");
@@ -310,8 +321,8 @@ export function ReservationModal({
                       {hasArtisticPerformance(locationId, date, suggestedTime) ? <Icon name="music" size={13} /> : <Icon name="clock" size={13} />}{suggestedTime}
                     </button>
                   ))}
-                  <label className="sr-only" htmlFor="res-time">Alege o altă oră</label>
-                  <input id="res-time" type="time" value={time} required min={serviceHours.open} max={serviceHours.close === "24:00" ? "23:59" : serviceHours.close} onChange={(e) => { setTime(e.target.value); setSubmitted(false); }} className="min-h-10 rounded-full border border-[#12261E]/15 bg-white px-3 text-xs text-[#12261E] focus:border-amber-600 focus:outline-none" />
+                  <button type="button" aria-expanded={customTimeOpen} aria-controls="res-time" onClick={() => setCustomTimeOpen((open) => !open)} className="min-h-10 rounded-full border border-dashed border-[#12261E]/25 bg-white px-3 text-xs text-[#12261E]/70 transition hover:border-amber-600 hover:text-[#12261E] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100">{customTimeOpen ? "Închide" : "Altă oră"}</button>
+                  {customTimeOpen && <><label className="sr-only" htmlFor="res-time">Alege o altă oră</label><input id="res-time" type="time" value={time} required min={serviceHours.open} max={serviceHours.close === "24:00" ? "23:59" : serviceHours.close} onChange={(e) => { setTime(e.target.value); setSubmitted(false); }} className="min-h-10 rounded-full border border-[#12261E]/15 bg-white px-3 text-xs text-[#12261E] focus:border-amber-600 focus:outline-none" /></>}
                 </div>
                 <p className="mt-2 text-[11px] leading-5 text-[#12261E]/55">Intervalul preferat este confirmat de restaurant după trimiterea solicitării.</p>
               </>
