@@ -22,7 +22,7 @@ export default function PromotionsPage() {
       if (statusFilter !== "all" && promo.status !== statusFilter) return false;
       if (cityFilter !== "all" && !promo.cities.includes(cityFilter)) return false;
       return true;
-    });
+    }).sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
   }, [statusFilter, cityFilter]);
 
   const statusBadgeStyle = (status: PromotionStatus) => {
@@ -89,18 +89,20 @@ export default function PromotionsPage() {
 
       {/* Listă promoții */}
       <section aria-label="Listă promoții" className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {filteredPromotions.map((promo) => (
-          <article
+        {filteredPromotions.map((promo) => {
+          return <article
             key={promo.id}
-            className={`flex flex-col justify-between rounded-2xl border p-6 ${
-              promo.status === "archived"
-                ? "border-[#12261E]/10 bg-stone-50/80 opacity-85"
-                : "border-[#12261E]/15 bg-white shadow-sm"
+            className={`flex flex-col justify-between rounded-2xl border p-6 transition ${
+              promo.featured
+                ? "border-amber-300/50 bg-[#12261E] text-[#FAF7F2] shadow-[0_12px_35px_rgba(18,38,30,.18)] hover:-translate-y-1 motion-reduce:transform-none"
+                : promo.status === "archived"
+                  ? "border-[#12261E]/10 bg-stone-50/80 opacity-85"
+                  : "border-[#12261E]/15 bg-white shadow-sm"
             }`}
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-800">
+                <span className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${promo.featured ? "text-amber-300" : "text-amber-800"}`}>
                   {promo.badge}
                 </span>
                 <span
@@ -112,36 +114,28 @@ export default function PromotionsPage() {
                 </span>
               </div>
 
-              <h2 className="mt-3 font-serif text-2xl font-semibold text-[#12261E]">
+              <h2 className={`mt-3 font-serif text-2xl font-semibold ${promo.featured ? "text-[#FAF7F2]" : "text-[#12261E]"}`}>
                 {promo.title}
               </h2>
 
-              <p className="mt-2.5 text-sm leading-relaxed text-[#12261E]/80">
+              <p className={`mt-2.5 text-sm leading-relaxed ${promo.featured ? "text-white/75" : "text-[#12261E]/80"}`}>
                 {promo.summary}
               </p>
 
               {promo.highlight && (
-                <p className="mt-4 inline-block rounded-lg bg-[#FAF7F2] px-3 py-1.5 text-xs font-semibold text-[#12261E] ring-1 ring-[#12261E]/10">
+                <p className={`mt-4 inline-block rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ${promo.featured ? "bg-amber-400 text-[#12261E] ring-amber-200" : "bg-[#FAF7F2] text-[#12261E] ring-[#12261E]/10"}`}>
                   {promo.highlight}
                 </p>
               )}
             </div>
 
-            <div className="mt-6 flex items-center justify-between border-t border-[#12261E]/10 pt-4 text-xs text-[#12261E]/65">
+            <div className={`mt-6 flex items-center justify-between border-t pt-4 text-xs ${promo.featured ? "border-white/15 text-white/60" : "border-[#12261E]/10 text-[#12261E]/65"}`}>
               <span>{promo.cities.join(" · ")}</span>
-              <span>{promo.validUntil ? `Până la ${promo.validUntil}` : "Permanent"}</span>
+              <span>{promo.validUntil ? `Până la ${promo.validUntil}` : promo.status === "seasonal" ? "Ofertă sezonieră" : "Permanent"}</span>
             </div>
-          </article>
-        ))}
-        {[
-          { href: "/oferte-craciun", title: "Oferte de Crăciun", text: "Descoperă opțiunile de sezon și solicită detalii pentru masa sau evenimentul tău." },
-          { href: "/promotii/revelion-2027", title: "Revelion 2027 la Han", text: "Meniu festiv, open bar și program artistic la Uranus sau Casa Oprea Soare." },
-        ].map((offer) => (
-          <Link key={offer.href} href={offer.href} className="group flex min-h-64 flex-col justify-between rounded-2xl border border-amber-700/25 bg-[#12261E] p-6 text-[#FAF7F2] shadow-sm transition hover:-translate-y-1 hover:border-amber-400/60 motion-reduce:transform-none motion-reduce:transition-none">
-            <div><span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-300">Ofertă specială</span><h2 className="mt-3 font-serif text-2xl font-semibold">{offer.title}</h2><p className="mt-2.5 text-sm leading-relaxed text-white/75">{offer.text}</p></div>
-            <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-amber-300">Vezi detaliile <span aria-hidden="true">↗</span></span>
-          </Link>
-        ))}
+            {promo.detailHref && <Link href={promo.detailHref} className={`mt-4 inline-flex min-h-10 items-center text-xs font-bold uppercase tracking-wider underline underline-offset-4 ${promo.featured ? "text-amber-300" : "text-[#12261E]"}`}>Vezi detaliile ↗</Link>}
+          </article>;
+        })}
       </section>
       </div>
     </>

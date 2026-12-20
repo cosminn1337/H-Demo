@@ -11,9 +11,22 @@ export interface Promotion {
   cities: CityName[];
   validUntil?: string; // format ISO YYYY-MM-DD
   highlight?: string;
+  detailHref?: string;
+  featured?: boolean;
 }
 
 export const PROMOTIONS: Promotion[] = [
+  {
+    id: "craciun-2026",
+    title: "Petreceri de Crăciun 2026",
+    summary: "Pachete festive cu meniu, open bar și opțiuni pentru petreceri de echipă, de la 30 de persoane.",
+    badge: "În prim-plan · sezonier",
+    status: "seasonal",
+    cities: ["București"],
+    detailHref: "/oferte-craciun",
+    featured: true,
+    highlight: "Meniu + Open Bar · de la 299 lei + TVA",
+  },
   {
     id: "winter-moments-2027",
     title: "Winter Moments 2027",
@@ -24,6 +37,8 @@ export const PROMOTIONS: Promotion[] = [
     cities: ["București", "Cluj-Napoca"],
     validUntil: "2027-02-15",
     highlight: "-10% meniu · avans 20%",
+    detailHref: "/evenimente",
+    featured: true,
   },
   {
     id: "revelion-2027",
@@ -35,6 +50,8 @@ export const PROMOTIONS: Promotion[] = [
     cities: ["București"],
     validUntil: "2026-12-31",
     highlight: "Locuri limitate",
+    detailHref: "/promotii/revelion-2027",
+    featured: true,
   },
   {
     id: "out4food-cashback",
