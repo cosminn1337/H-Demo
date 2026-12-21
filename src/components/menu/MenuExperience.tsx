@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useLocale } from "@/lib/useLocale";
+import { localePath } from "@/lib/locale-path";
 import { LOCATIONS, type CityName, type LocationId } from "@/data/locations";
 import type { MenuItem, MenuSelection } from "@/data/menu";
 import { MenuExplorer } from "@/components/menu/MenuExplorer";
@@ -14,6 +16,7 @@ interface MenuExperienceProps {
 const CITIES: CityName[] = ["București", "Cluj-Napoca"];
 
 export function MenuExperience({ items }: MenuExperienceProps) {
+  const { locale } = useLocale();
   const [city, setCity] = useState<CityName>("București");
   const [locationId, setLocationId] = useState<LocationId>("uranus");
   const [selection, setSelection] = useState<MenuSelection[]>([]);
@@ -36,8 +39,8 @@ export function MenuExperience({ items }: MenuExperienceProps) {
     if (selection.length > 0) {
       params.set("preparate", selection.map(({ id, optionLabel }) => optionLabel ? `${id}::${optionLabel}` : id).join(","));
     }
-    return `/rezervari?${params.toString()}`;
-  }, [selectedLocation.id, selection]);
+    return localePath(locale, `/rezervari?${params.toString()}`);
+  }, [locale, selectedLocation.id, selection]);
 
   const handleCityChange = (nextCity: CityName) => {
     const firstLocation = LOCATIONS.find((location) => location.city === nextCity);
@@ -126,6 +129,15 @@ export function MenuExperience({ items }: MenuExperienceProps) {
         )}
         <MenuExplorer key={selectedLocation.id} items={locationItems} locationId={selectedLocation.id} locationName={selectedLocation.shortName} onSelectionChange={setSelection} />
       </section>
+
+      <button
+        type="button"
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        aria-label={locale === "en" ? "Back to top" : "Înapoi sus"}
+        className="fixed bottom-5 right-5 z-40 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#12261E] px-4 text-xs font-semibold text-amber-300 shadow-lg transition hover:bg-[#1B382C] md:hidden"
+      >
+        ↑ {locale === "en" ? "Top" : "Sus"}
+      </button>
     </div>
   );
 }

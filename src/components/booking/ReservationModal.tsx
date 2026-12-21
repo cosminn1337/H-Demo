@@ -528,22 +528,13 @@ export function ReservationModal({
               {location.email}
             </a>
           </p>
-          {validation.shouldRedirectToEvents ? (
-            <Link
-              href="/evenimente"
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#12261E] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-amber-300 transition hover:bg-[#1B382C] motion-reduce:transition-none"
-            >
-              Vezi opțiunile pentru evenimente
-            </Link>
-          ) : (
-            <button
-              type="submit"
-              disabled={holidayInfo?.isClosed === true}
-              className="min-h-11 rounded-full bg-[#12261E] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-amber-300 transition hover:bg-[#1B382C] disabled:cursor-not-allowed disabled:opacity-45 motion-reduce:transition-none"
-            >
-              {holidayInfo?.isClosed ? "Restaurantul este închis" : "Pregătește cererea"}
-            </button>
-          )}
+          <button
+            type="submit"
+            disabled={holidayInfo?.isClosed === true}
+            className="min-h-11 rounded-full bg-[#12261E] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-amber-300 transition hover:bg-[#1B382C] disabled:cursor-not-allowed disabled:opacity-45 motion-reduce:transition-none"
+          >
+            {holidayInfo?.isClosed ? "Restaurantul este închis" : "Pregătește cererea"}
+          </button>
         </div>
       </form>
     </div>

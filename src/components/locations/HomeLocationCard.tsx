@@ -38,7 +38,7 @@ export function HomeLocationCard({ location, locale }: HomeLocationCardProps) {
           <div className="flex items-start gap-2.5"><dt className="mt-0.5 text-amber-800"><Icon name="map-pin" /></dt><dd className="leading-5 text-[#12261E]/80">{location.address}</dd></div>
           <div className="flex items-start gap-2.5"><dt className="mt-0.5 text-amber-800"><Icon name="clock" /></dt><dd className="leading-5 text-[#12261E]/80">{hours}</dd></div>
         </dl>
-        <HomeLocationActions locationId={location.id} shortName={location.shortName} phoneDigits={location.phone.replace(/\s+/g, "")} />
+        <HomeLocationActions locationId={location.id} shortName={location.shortName} phoneDigits={location.phone.replace(/\s+/g, "")} address={`${location.name}, ${location.address}, ${location.city}`} />
       </div>
     </article>
   );
