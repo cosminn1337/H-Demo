@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
 const RESTAURANTS = [
@@ -36,7 +37,7 @@ export function ChristmasInquiryForm() {
     <fieldset className="mt-5"><legend className="text-xs font-semibold">Exclusivitate *</legend><div className="mt-2 flex gap-5 text-sm">{["Da", "Nu"].map((value, index) => <label key={value} className="inline-flex items-center gap-2"><input type="radio" name="exclusivitate" value={value} checked={exclusive === value} onChange={() => setExclusive(value)} required={index === 0} className="accent-amber-400" />{value}</label>)}</div></fieldset>
     <fieldset className="mt-6 rounded-xl border border-amber-100/15 p-4"><legend className="px-2 text-xs font-semibold">Oferta să nu conțină</legend><div className="grid gap-3 sm:grid-cols-3">{EXTRAS.map((item) => <label key={item} className="inline-flex items-center gap-2 text-xs"><input type="checkbox" name="extra" value={item} className="accent-amber-400" />{item}</label>)}</div></fieldset>
     <label className="mt-5 block text-xs font-semibold">Mențiuni speciale<textarea name="mentiuni" rows={4} className="mt-2 w-full rounded-xl border border-amber-100/20 bg-[#061B13] px-3 py-2 text-sm text-white outline-none focus:border-amber-300" /></label>
-    <label className="mt-5 flex items-start gap-2 rounded-xl border border-amber-100/15 p-3 text-xs"><input type="checkbox" required className="mt-0.5 accent-amber-400" /><span>Am citit și sunt de acord cu <a href="/termeni" className="underline underline-offset-2">termenii și condițiile restaurantului</a>.</span></label>
+    <label className="mt-5 flex items-start gap-2 rounded-xl border border-amber-100/15 p-3 text-xs"><input type="checkbox" required className="mt-0.5 accent-amber-400" /><span>Am citit și sunt de acord cu <Link href="/termeni" className="underline underline-offset-2">termenii și condițiile restaurantului</Link>.</span></label>
     <button type="submit" className="mx-auto mt-5 flex min-h-12 items-center justify-center rounded-full bg-[#D9B764] px-10 text-xs font-bold uppercase tracking-[.2em] text-[#12261E] transition hover:bg-amber-300">Trimite solicitarea</button>
     <p className="mt-4 text-center text-[11px] text-white/55">Solicitarea se pregătește în aplicația de email și nu reprezintă o rezervare confirmată.</p>
   </form>;

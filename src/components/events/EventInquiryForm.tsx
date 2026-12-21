@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { LOCATIONS, type LocationId } from "@/data/locations";
 
@@ -63,7 +64,7 @@ export function EventInquiryForm({ initialType = "Nuntă", selectedType, onTypeC
     <fieldset className="border border-[#12261E]/15 p-3"><legend className="px-1 text-xs font-semibold">Oferta să nu conțină</legend><div className="grid gap-x-4 gap-y-2 sm:grid-cols-3">{EXCLUSIONS.map((item) => <label key={item} className="inline-flex items-center gap-2 text-xs"><input type="checkbox" name="Oferta să nu conțină" value={item} className="accent-[#116B3A]" />{item}</label>)}</div></fieldset>
 
     <label className={labelClass}>Mențiuni speciale<textarea name="Mențiuni speciale" rows={4} className="mt-1.5 w-full resize-y rounded-sm border border-[#12261E]/25 bg-white px-2.5 py-2 text-sm outline-none focus:border-[#116B3A]" /></label>
-    <label className="block text-xs font-semibold"><span>Termeni și Condiții *</span><span className="mt-1.5 flex items-start gap-2 border border-[#12261E]/15 p-2.5 font-normal"><input type="checkbox" required className="mt-0.5 accent-[#116B3A]" /><span>Am citit și sunt de acord cu <a href="/termeni" className="text-[#116B3A] underline">termenii și condițiile restaurantului</a></span></span></label>
+    <label className="block text-xs font-semibold"><span>Termeni și Condiții *</span><span className="mt-1.5 flex items-start gap-2 border border-[#12261E]/15 p-2.5 font-normal"><input type="checkbox" required className="mt-0.5 accent-[#116B3A]" /><span>Am citit și sunt de acord cu <Link href="/termeni" className="text-[#116B3A] underline">termenii și condițiile restaurantului</Link></span></span></label>
     <button type="submit" className="min-h-9 rounded-sm bg-[#08783B] px-4 text-xs font-semibold text-white transition hover:bg-[#065F30] motion-reduce:transition-none">Trimite</button>
     <p className="text-[11px] text-[#12261E]/55">Solicitarea se pregătește în aplicația de email; confirmarea evenimentului se face de către coordonator.</p>
   </form>;
