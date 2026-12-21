@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { LOCATIONS, type LocationId } from "@/data/locations";
 import { useLocale } from "@/lib/useLocale";
 import { localePath } from "@/lib/locale-path";
+import { EmailComposeOptions } from "@/components/events/EmailComposeOptions";
 
 export type InquiryEventType = "Corporate" | "Nuntă" | "Botez" | "Majorat" | "Zi de naștere" | "Cununie" | "Aniversare" | "Alt tip";
 
@@ -45,6 +46,7 @@ export function EventInquiryForm({ initialType = "Nuntă", selectedType, onTypeC
   const [localType, setLocalType] = useState<InquiryEventType>(initialType);
   const type = selectedType ?? localType;
   const [locationId, setLocationId] = useState<LocationId>("uranus");
+  const [preparedEmail, setPreparedEmail] = useState<{ to: string; subject: string; body: string } | null>(null);
   const location = LOCATIONS.find((item) => item.id === locationId) ?? LOCATIONS[0];
 
   function changeType(value: InquiryEventType) {
@@ -59,7 +61,11 @@ export function EventInquiryForm({ initialType = "Nuntă", selectedType, onTypeC
       .filter(([key]) => key !== "eventType" && key !== "locationId")
       .map(([key, value]) => `${key}: ${String(value)}`);
     const subject = `${isEn ? "Event inquiry" : "Solicitare ofertă"} ${type} · ${location.shortName}`;
-    window.location.href = `mailto:${location.eventManager?.email ?? location.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent([`Tip eveniment: ${type}`, `Locație: ${location.name}`, ...lines].join("\n"))}`;
+    setPreparedEmail({
+      to: location.eventManager?.email ?? location.email,
+      subject,
+      body: [`Tip eveniment: ${type}`, `Locație: ${location.name}`, ...lines].join("\n"),
+    });
   }
 
   const inputClass = "mt-1.5 min-h-10 w-full rounded-sm border border-[#12261E]/25 bg-white px-2.5 text-sm text-[#12261E] outline-none focus:border-[#116B3A] focus:ring-1 focus:ring-[#116B3A]";
@@ -155,6 +161,7 @@ export function EventInquiryForm({ initialType = "Nuntă", selectedType, onTypeC
       <button type="submit" className="min-h-9 rounded-sm bg-[#08783B] px-4 text-xs font-semibold text-white transition hover:bg-[#065F30] motion-reduce:transition-none">
         {isEn ? "Submit" : "Trimite"}
       </button>
+      {preparedEmail && <EmailComposeOptions {...preparedEmail} variant="light" />}
       <p className="text-[11px] text-[#12261E]/55">
         {isEn
           ? "The inquiry is prepared in your email app; event confirmation is handled by the coordinator."

@@ -14,6 +14,7 @@ import {
   validateReservationInput,
 } from "@/lib/validation";
 import { Icon } from "@/components/ui/Icon";
+import { EmailComposeOptions } from "@/components/events/EmailComposeOptions";
 import { hasArtisticPerformance } from "@/data/artistic-program";
 
 interface ReservationModalProps {
@@ -54,6 +55,7 @@ export function ReservationModal({
   const [email, setEmail] = useState<string>("");
   const [notes, setNotes] = useState<string>(initialNotes);
   const [submitted, setSubmitted] = useState<boolean>(false);
+  const [showEmailOptions, setShowEmailOptions] = useState(false);
   const [attemptedSubmit, setAttemptedSubmit] = useState<boolean>(false);
   const [copyStatus, setCopyStatus] = useState<string>("");
 
@@ -226,36 +228,66 @@ export function ReservationModal({
       {submitted && (
         <div
           role="status"
-          className="mt-5 rounded-xl border border-emerald-700/30 bg-emerald-50 p-4 text-sm text-emerald-950"
+          className="mt-6 rounded-2xl border border-[#12261E]/15 bg-[#FAF7F2] p-6 text-sm text-[#12261E] shadow-sm"
         >
-          <p className="font-semibold">Cererea pentru {location.shortName} este pregătită.</p>
-          <p className="mt-1 text-xs">Alege cum vrei să o trimiți. Rezervarea se confirmă după răspunsul locației.</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <a href={mailtoHref} className="inline-flex min-h-11 items-center rounded-lg bg-emerald-800 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-900">
+          <div className="flex items-start gap-3">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#12261E] text-xs font-bold text-amber-300">
+              ✓
+            </span>
+            <div>
+              <p className="font-serif text-lg font-semibold text-[#12261E]">
+                Cererea pentru {location.shortName} este pregătită
+              </p>
+              <p className="mt-0.5 text-xs text-[#12261E]/70">
+                Alege cum vrei să o trimiți. Rezervarea se confirmă după răspunsul locației.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-2 rounded-xl border border-[#12261E]/10 bg-white p-4 text-xs sm:grid-cols-2">
+            <div><span className="text-[#12261E]/55">Locație:</span> <span className="font-semibold">{location.name}</span></div>
+            <div><span className="text-[#12261E]/55">Data & ora:</span> <span className="font-semibold">{date} · {time}</span></div>
+            <div><span className="text-[#12261E]/55">Persoane:</span> <span className="font-semibold">{guests} · Zona {activeZone}</span></div>
+            {fullName && <div><span className="text-[#12261E]/55">Pe numele:</span> <span className="font-semibold">{fullName}</span></div>}
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setShowEmailOptions((prev) => !prev)}
+              className="inline-flex min-h-11 items-center rounded-full bg-[#12261E] px-5 py-2.5 text-xs font-semibold text-amber-300 transition hover:bg-[#1B382C]"
+            >
               Deschide aplicația de email
-            </a>
-            <button type="button" onClick={copyRequest} className="inline-flex min-h-11 items-center rounded-lg border border-emerald-900/25 px-4 py-2 text-xs font-semibold hover:bg-emerald-100">
+            </button>
+            <button
+              type="button"
+              onClick={copyRequest}
+              className="inline-flex min-h-11 items-center rounded-full border border-[#12261E]/20 bg-white px-5 py-2.5 text-xs font-semibold text-[#12261E] transition hover:border-amber-700 hover:bg-amber-50"
+            >
               Copiază cererea
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSubmitted(false);
+                setAttemptedSubmit(false);
+              }}
+              className="ml-auto text-xs font-semibold text-[#12261E]/65 underline underline-offset-4 hover:text-[#12261E]"
+            >
+              Modifică rezervarea
+            </button>
           </div>
-          {copyStatus && <p role="status" className="mt-2 text-xs">{copyStatus}</p>}
-          <label htmlFor="reservation-email-copy" className="mt-3 block text-[11px] font-semibold">Detaliile cererii (copiere manuală)</label>
-          <textarea id="reservation-email-copy" readOnly value={`Către: ${location.email}\nSubiect: ${emailSubject}\n\n${emailBody}`} rows={5} className="mt-1 w-full rounded-lg border border-emerald-900/20 bg-white/70 p-2 text-xs" />
-          <p className="mt-1 text-xs text-emerald-900/85">
-            {location.name} · {date} la {time} · {guests} persoane · Zona{" "}
-            {activeZone}
-            {fullName ? ` · Pe numele ${fullName}` : ""}.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSubmitted(false);
-              setAttemptedSubmit(false);
-            }}
-            className="mt-3 rounded-lg bg-[#12261E] px-3 py-1.5 text-xs font-semibold text-amber-300"
-          >
-            Modifică rezervarea
-          </button>
+
+          {copyStatus && <p role="status" className="mt-3 text-xs font-medium text-emerald-800">{copyStatus}</p>}
+
+          {showEmailOptions && (
+            <EmailComposeOptions
+              to={location.email}
+              subject={emailSubject}
+              body={emailBody}
+              onClose={() => setShowEmailOptions(false)}
+            />
+          )}
         </div>
       )}
 

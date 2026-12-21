@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useLocale } from "@/lib/useLocale";
 import { localePath } from "@/lib/locale-path";
+import { EmailComposeOptions } from "@/components/events/EmailComposeOptions";
 
 const RESTAURANTS = [
   { name: "Hanu' Berarilor Oprea Soare", email: "evenimente.hanuberarilor.soare@citygrill.ro" },
@@ -27,6 +28,7 @@ export function ChristmasInquiryForm() {
   const { locale } = useLocale();
   const isEn = locale === "en";
   const [exclusive, setExclusive] = useState("");
+  const [preparedEmail, setPreparedEmail] = useState<{ to: string; subject: string; body: string } | null>(null);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,7 +47,11 @@ export function ChristmasInquiryForm() {
       `Servicii solicitate: ${extras}`,
       `Mențiuni: ${data.get("mentiuni")}`,
     ].join("\n");
-    window.location.href = `mailto:${restaurant.email}?subject=${encodeURIComponent(isEn ? "Christmas Party 2026 Inquiry" : "Solicitare ofertă Petrecere de Crăciun 2026")}&body=${encodeURIComponent(body)}`;
+    setPreparedEmail({
+      to: restaurant.email,
+      subject: isEn ? "Christmas Party 2026 Inquiry" : "Solicitare ofertă Petrecere de Crăciun 2026",
+      body,
+    });
   }
 
   const fields = [
@@ -144,6 +150,7 @@ export function ChristmasInquiryForm() {
       <button type="submit" className="mx-auto mt-5 flex min-h-12 items-center justify-center rounded-full bg-[#D9B764] px-10 text-xs font-bold uppercase tracking-[.2em] text-[#12261E] transition hover:bg-amber-300">
         {isEn ? "Send inquiry" : "Trimite solicitarea"}
       </button>
+      {preparedEmail && <EmailComposeOptions {...preparedEmail} variant="dark" />}
       <p className="mt-4 text-center text-[11px] text-white/55">
         {isEn
           ? "The inquiry is prepared in your email app and does not represent a confirmed booking."
