@@ -1,30 +1,33 @@
 "use client";
 
-import { useMemo, useSyncExternalStore, type ReactNode } from "react";
-import { LOCALE_CHANGE_EVENT, LOCALE_STORAGE_KEY, LocaleContext, type Locale } from "@/lib/locale-context";
+import { useMemo, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { LocaleContext, type Locale } from "@/lib/locale-context";
 
-function getStoredLocale(): Locale {
-  return window.localStorage.getItem(LOCALE_STORAGE_KEY) === "en" ? "en" : "ro";
-}
+export function LocaleProvider({
+  children,
+  initialLocale = "ro",
+}: {
+  children: ReactNode;
+  initialLocale?: Locale;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
 
-function subscribeToLocaleChanges(onChange: () => void): () => void {
-  window.addEventListener("storage", onChange);
-  window.addEventListener(LOCALE_CHANGE_EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(LOCALE_CHANGE_EVENT, onChange);
-  };
-}
+  const locale: Locale = pathname?.startsWith("/en") ? "en" : initialLocale;
 
-export function LocaleProvider({ children }: { children: ReactNode }) {
-  const locale = useSyncExternalStore(subscribeToLocaleChanges, getStoredLocale, (): Locale => "ro");
+  const value = useMemo(
+    () => ({
+      locale,
+      setLocale: (nextLocale: Locale) => {
+        if (nextLocale === locale) return;
+        document.documentElement.lang = nextLocale;
+        const withoutLocale = pathname?.replace(/^\/(ro|en)(?=\/|$)/, "") || "";
+        router.push(`/${nextLocale}${withoutLocale}`);
+      },
+    }),
+    [locale, pathname, router]
+  );
 
-  const setLocale = (nextLocale: Locale) => {
-    window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
-    document.documentElement.lang = nextLocale;
-    window.dispatchEvent(new Event(LOCALE_CHANGE_EVENT));
-  };
-
-  const value = useMemo(() => ({ locale, setLocale }), [locale]);
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }

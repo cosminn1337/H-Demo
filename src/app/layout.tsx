@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { LocaleProvider } from "@/lib/LocaleProvider";
 
 const fraunces = Fraunces({
   subsets: ["latin", "latin-ext"],
@@ -38,11 +35,7 @@ export default function RootLayout({
   return (
     <html lang="ro" data-scroll-behavior="smooth" className={`${fraunces.variable} ${jakarta.variable}`}>
       <body className="min-h-screen bg-[#FAF7F2] font-sans text-[#12261E] antialiased flex flex-col">
-        <LocaleProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </LocaleProvider>
+        {children}
       </body>
     </html>
   );
