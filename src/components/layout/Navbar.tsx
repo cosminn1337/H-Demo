@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { LOCATIONS } from "@/data/locations";
 import { NAV_COPY } from "@/lib/nav-copy";
 import { useLocale } from "@/lib/useLocale";
+import { localePath } from "@/lib/locale-path";
 
 const NAV_LINKS = [
   { href: "/", key: "home" },
@@ -49,7 +50,7 @@ export function Navbar() {
     <header className="sticky top-0 z-50 border-b border-amber-500/20 bg-[#10231B]/96 text-[#FAF7F2] shadow-[0_8px_30px_rgba(8,20,14,0.12)] backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3.5 sm:px-7 lg:px-10">
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-3 group">
+        <Link href={localePath(locale, "/")} className="flex items-center gap-3 group">
           <div className="flex h-11 w-11 items-center justify-center rounded-full border border-amber-400/60 bg-[#1B382C] font-serif text-lg font-bold tracking-wider text-amber-300 shadow-inner">
             1914
           </div>
@@ -222,8 +223,8 @@ export function Navbar() {
     </header>
       {!pathname.startsWith("/meniu") && !pathname.startsWith("/rezervari") && (
         <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-[#12261E]/10 bg-[#FAF7F2]/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(18,38,30,0.12)] backdrop-blur md:hidden">
-          <Link href="/meniu" className="min-h-11 rounded-full border border-[#12261E]/20 px-4 py-3 text-center text-xs font-semibold text-[#12261E]">{copy.seeMenu}</Link>
-          <Link href="/rezervari" className="min-h-11 rounded-full bg-amber-500 px-4 py-3 text-center text-xs font-bold text-[#12261E]">{copy.reserveTable}</Link>
+          <Link href={localePath(locale, "/meniu")} className="min-h-11 rounded-full border border-[#12261E]/20 px-4 py-3 text-center text-xs font-semibold text-[#12261E]">{copy.seeMenu}</Link>
+          <Link href={localePath(locale, "/rezervari")} className="min-h-11 rounded-full bg-amber-500 px-4 py-3 text-center text-xs font-bold text-[#12261E]">{copy.reserveTable}</Link>
         </div>
       )}
     </>

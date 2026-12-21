@@ -1,7 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { LOCATIONS } from "@/data/locations";
+import { useLocale } from "@/lib/useLocale";
+import { localePath } from "@/lib/locale-path";
 
 export function Footer() {
+  const { locale } = useLocale();
   return (
     <footer className="border-t border-amber-500/20 bg-[#0E1E18] text-[#FAF7F2]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
@@ -66,27 +71,27 @@ export function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-[#FAF7F2]/80">
               <li>
-                <Link href="/restaurante" className="hover:text-amber-300">
+                <Link href={localePath(locale, "/restaurante")} className="hover:text-amber-300">
                   Restaurante
                 </Link>
               </li>
               <li>
-                <Link href="/meniu" className="hover:text-amber-300">
+                <Link href={localePath(locale, "/meniu")} className="hover:text-amber-300">
                   Meniu &amp; Pairing
                 </Link>
               </li>
               <li>
-                <Link href="/evenimente" className="hover:text-amber-300">
+                <Link href={localePath(locale, "/evenimente")} className="hover:text-amber-300">
                   Evenimente &amp; Oferte
                 </Link>
               </li>
               <li>
-                <Link href="/promotii" className="hover:text-amber-300">
+                <Link href={localePath(locale, "/promotii")} className="hover:text-amber-300">
                   Promoții &amp; Arhivă
                 </Link>
               </li>
               <li>
-                <Link href="/rezervari" className="hover:text-amber-300">
+                <Link href={localePath(locale, "/rezervari")} className="hover:text-amber-300">
                   Rezervări online
                 </Link>
               </li>
@@ -104,10 +109,10 @@ export function Footer() {
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#FAF7F2]/60 sm:flex-row">
           <p>© 2026 Hanu&apos; Berarilor · Grupul City Grill.</p>
           <nav aria-label="Informații și politici" className="flex flex-wrap justify-center gap-x-3 gap-y-1 sm:justify-end">
-            <Link href="/termeni" className="hover:text-amber-300">Termeni</Link>
-            <Link href="/cookies" className="hover:text-amber-300">Cookies</Link>
-            <Link href="/confidentialitate" className="hover:text-amber-300">Confidențialitate</Link>
-            <Link href="/sustenabilitate" className="hover:text-amber-300">Sustenabilitate</Link>
+            <Link href={localePath(locale, "/termeni")} className="hover:text-amber-300">Termeni</Link>
+            <Link href={localePath(locale, "/cookies")} className="hover:text-amber-300">Cookies</Link>
+            <Link href={localePath(locale, "/confidentialitate")} className="hover:text-amber-300">Confidențialitate</Link>
+            <Link href={localePath(locale, "/sustenabilitate")} className="hover:text-amber-300">Sustenabilitate</Link>
           </nav>
         </div>
       </div>

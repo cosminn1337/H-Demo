@@ -2,11 +2,23 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import EventsExperience from "./EventsExperience";
 import type { InquiryEventType } from "@/components/events/EventInquiryForm";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Evenimente la Hanu' Berarilor | Nunți, botezuri și corporate",
-  description: "Planifică nunți, botezuri și evenimente corporate în casele Hanu' Berarilor. Cere o ofertă adaptată locației și numărului de invitați.",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  return buildPageMetadata(
+    locale,
+    "/evenimente",
+    {
+      title: "Evenimente la Hanu' Berarilor | Nunți, botezuri și corporate",
+      description: "Planifică nunți, botezuri și evenimente corporate în casele Hanu' Berarilor. Cere o ofertă adaptată locației și numărului de invitați.",
+    },
+    {
+      title: "Events at Hanu' Berarilor | Weddings, Christenings & Corporate",
+      description: "Plan weddings, christenings and corporate events in Hanu' Berarilor historic houses. Request a tailored offer for your location and guest count.",
+    }
+  );
+}
 
 type EventsPageProps = { searchParams: Promise<{ wpf347_23?: string | string[]; tip?: string | string[] }> };
 

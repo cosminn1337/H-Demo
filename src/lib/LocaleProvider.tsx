@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LocaleContext, type Locale } from "@/lib/locale-context";
 
@@ -15,6 +15,10 @@ export function LocaleProvider({
   const router = useRouter();
 
   const locale: Locale = pathname?.startsWith("/en") ? "en" : initialLocale;
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const value = useMemo(
     () => ({

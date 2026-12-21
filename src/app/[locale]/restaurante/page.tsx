@@ -3,12 +3,23 @@ import Link from "next/link";
 import { LocationDirectory } from "@/components/locations/LocationDirectory";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { UpcomingArtisticShows } from "@/components/events/UpcomingArtisticShows";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Restaurante | Descoperă cele patru case Hanu' Berarilor",
-  description:
-    "Alege dintre cele patru restaurante Hanu' Berarilor din București și Cluj-Napoca. Vezi programul, adresa, zonele și rezervă direct.",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  return buildPageMetadata(
+    locale,
+    "/restaurante",
+    {
+      title: "Restaurante | Descoperă cele patru case Hanu' Berarilor",
+      description: "Alege dintre cele patru restaurante Hanu' Berarilor din București și Cluj-Napoca. Vezi programul, adresa, zonele și rezervă direct.",
+    },
+    {
+      title: "Restaurants | Discover the Four Hanu' Berarilor Houses",
+      description: "Choose from the four Hanu' Berarilor restaurants in Bucharest and Cluj-Napoca. Check opening hours, addresses, areas and book directly.",
+    }
+  );
+}
 
 export default function LocationsPage() {
   return (
