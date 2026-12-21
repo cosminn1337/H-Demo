@@ -2,6 +2,7 @@ import type { RestaurantLocation } from "@/data/locations";
 import type { Locale } from "@/lib/locale-context";
 import { LOCATION_IMAGES } from "@/data/location-images";
 import { HOME_LOCATION_TAGLINE_EN, translateCityToEnglish, translateHoursToEnglish } from "@/data/home-translations";
+import { translateAddressToEnglish } from "@/data/location-translations";
 import { Icon } from "@/components/ui/Icon";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { HomeLocationActions } from "@/components/locations/HomeLocationActions";
@@ -35,7 +36,7 @@ export function HomeLocationCard({ location, locale }: HomeLocationCardProps) {
       <div className="flex flex-1 flex-col p-5">
         <p className="text-sm leading-6 text-[#12261E]/70">{tagline}</p>
         <dl className="mt-4 space-y-2.5 border-t border-[#12261E]/10 pt-4 text-xs">
-          <div className="flex items-start gap-2.5"><dt className="mt-0.5 text-amber-800"><Icon name="map-pin" /></dt><dd className="leading-5 text-[#12261E]/80">{location.address}</dd></div>
+          <div className="flex items-start gap-2.5"><dt className="mt-0.5 text-amber-800"><Icon name="map-pin" /></dt><dd className="leading-5 text-[#12261E]/80">{isEn ? translateAddressToEnglish(location.address) : location.address}</dd></div>
           <div className="flex items-start gap-2.5"><dt className="mt-0.5 text-amber-800"><Icon name="clock" /></dt><dd className="leading-5 text-[#12261E]/80">{hours}</dd></div>
         </dl>
         <HomeLocationActions locationId={location.id} shortName={location.shortName} phoneDigits={location.phone.replace(/\s+/g, "")} address={`${location.name}, ${location.address}, ${location.city}`} />

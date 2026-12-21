@@ -5,6 +5,8 @@ import Link from "next/link";
 import { LOCATIONS, type LocationId } from "@/data/locations";
 import { PageHero } from "@/components/ui/PageHero";
 import { EventInquiryForm, type InquiryEventType } from "@/components/events/EventInquiryForm";
+import { useLocale } from "@/lib/useLocale";
+import { localePath } from "@/lib/locale-path";
 
 type EventType = InquiryEventType;
 
@@ -40,7 +42,49 @@ const EVENT_PACKAGES: Array<{
   },
 ];
 
+const EVENT_PACKAGE_EN: Partial<Record<EventType, {
+  title: string;
+  summary: string;
+  includes: string[];
+}>> = {
+  Nuntă: {
+    title: "Wedding",
+    summary: "A multi-course celebration menu, draught beer and wine open bar, and essential decorations.",
+    includes: ["Choice of starters and roasts", "Hanu’ Berarilor draught beer and wine selection", "Dedicated event coordination"],
+  },
+  Botez: {
+    title: "Christening",
+    summary: "A warm family atmosphere, adaptable menu and options for children.",
+    includes: ["Traditional menu and dessert", "Soft drinks and beer package", "Dining room or terrace"],
+  },
+  Corporate: {
+    title: "Corporate",
+    summary: "Team dinners, launches or conferences, with company invoicing and technical support.",
+    includes: ["Buffet or à la carte menu", "Company invoice and tailored proposal", "Convenient central locations"],
+  },
+  Aniversare: {
+    title: "Celebration",
+    summary: "Brewery platters, live music at selected locations and a celebration cake.",
+    includes: ["Meat platters and beer pairings", "Group booking", "Vegetarian options"],
+  },
+};
+
+const EVENT_TYPE_LABEL_EN: Partial<Record<EventType, string>> = {
+  "Majorat": "18th Birthday",
+  "Zi de naștere": "Birthday",
+  "Cununie": "Civil ceremony",
+  "Alt tip": "Other",
+};
+
+function getEventTypeLabel(type: EventType, isEn: boolean): string {
+  if (!isEn) return type;
+  return EVENT_PACKAGE_EN[type]?.title ?? EVENT_TYPE_LABEL_EN[type] ?? type;
+}
+
 export default function EventsPage({ initialEventType = "Corporate" }: { initialEventType?: EventType }) {
+  const { locale } = useLocale();
+  const isEn = locale === "en";
+  const numberLocale = isEn ? "en-GB" : "ro-RO";
   const [eventType, setEventType] = useState<EventType>(initialEventType);
   const [locationId, setLocationId] = useState<LocationId>("uranus");
   const [guestsInput, setGuestsInput] = useState<string>("45");
@@ -84,30 +128,30 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
   return (
     <>
       <PageHero
-        eyebrow="Evenimente & ospitalitate · București & Cluj-Napoca"
-        title="Evenimente cu caracter la Han"
-        description="Nunți, botezuri, cine corporate și aniversări în clădiri cu istorie. Estimează bugetul și verifică oferta Winter Moments 2027."
+        eyebrow={isEn ? "Events & hospitality · Bucharest & Cluj-Napoca" : "Evenimente & ospitalitate · București & Cluj-Napoca"}
+        title={isEn ? "Meaningful events at the Han" : "Evenimente cu caracter la Han"}
+        description={isEn ? "Weddings, christenings, corporate dinners and celebrations in historic buildings. Estimate your budget and explore the Winter Moments 2027 offer." : "Nunți, botezuri, cine corporate și aniversări în clădiri cu istorie. Estimează bugetul și verifică oferta Winter Moments 2027."}
         actions={<>
           <Link
-            href="/restaurante"
+            href={localePath(locale, "/restaurante")}
             className="inline-flex min-h-11 items-center rounded-full border border-white/35 px-5 text-xs font-semibold text-white transition hover:border-amber-300 hover:text-amber-200 motion-reduce:transition-none"
           >
-            Capacități pe locație
+            {isEn ? "Venue capacities" : "Capacități pe locație"}
           </Link>
           <Link
-            href="/rezervari"
+            href={localePath(locale, "/rezervari")}
             className="inline-flex min-h-11 items-center rounded-full bg-amber-500 px-5 text-xs font-bold uppercase tracking-wider text-[#12261E] transition hover:bg-amber-400 motion-reduce:transition-none"
           >
-            Rezervă o masă mică
+            {isEn ? "Book a table" : "Rezervă o masă mică"}
           </Link>
         </>}
       />
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
 
-      {/* Pachete */}
-      <section aria-label="Tipuri de evenimente" className="mb-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+      <section aria-label={isEn ? "Event types" : "Tipuri de evenimente"} className="mb-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         {EVENT_PACKAGES.map((pkg) => {
           const isSelected = pkg.type === eventType;
+          const packageCopy = isEn ? EVENT_PACKAGE_EN[pkg.type] : undefined;
           return (
             <button
               key={pkg.type}
@@ -121,13 +165,13 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-serif text-xl font-semibold">{pkg.type}</h2>
+                  <h2 className="font-serif text-xl font-semibold">{packageCopy?.title ?? pkg.type}</h2>
                   <span
                     className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
                       isSelected ? "bg-amber-500 text-[#12261E]" : "bg-[#FAF7F2] text-amber-800"
                     }`}
                   >
-                    de la {pkg.basePricePerGuest} lei
+                    {isEn ? `from ${pkg.basePricePerGuest} lei` : `de la ${pkg.basePricePerGuest} lei`}
                   </span>
                 </div>
                 <p
@@ -135,7 +179,7 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
                     isSelected ? "text-[#FAF7F2]/80" : "text-[#12261E]/75"
                   }`}
                 >
-                  {pkg.summary}
+                  {packageCopy?.summary ?? pkg.summary}
                 </p>
               </div>
 
@@ -146,7 +190,7 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
                     : "border-[#12261E]/10 text-[#12261E]/75"
                 }`}
               >
-                {pkg.includes.map((inc) => (
+                {(packageCopy?.includes ?? pkg.includes).map((inc) => (
                   <li key={inc}>• {inc}</li>
                 ))}
               </ul>
@@ -155,7 +199,6 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
         })}
       </section>
 
-      {/* Calculator Winter Moments 2027 + Contacte Event Manager */}
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
         <section
           aria-labelledby="winter-calc-heading"
@@ -164,7 +207,7 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#12261E]/10 pb-5">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">
-                Calculator estimativ
+                {isEn ? "Estimated cost" : "Calculator estimativ"}
               </p>
               <h2
                 id="winter-calc-heading"
@@ -174,7 +217,7 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
               </h2>
             </div>
             <span className="rounded-lg bg-amber-500/20 px-3 py-1 text-xs font-semibold text-amber-900">
-              Ian–Feb 2027 · Min. 30 inv.
+              {isEn ? "Jan–Feb 2027 · Min. 30 guests" : "Ian–Feb 2027 · Min. 30 inv."}
             </span>
           </div>
 
@@ -185,7 +228,7 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
                   htmlFor="event-location"
                   className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/80"
                 >
-                  Locație dorită
+                  {isEn ? "Preferred location" : "Locație dorită"}
                 </label>
                 <select
                   id="event-location"
@@ -203,7 +246,7 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
                 >
                   {LOCATIONS.map((loc) => (
                     <option key={loc.id} value={loc.id}>
-                      {loc.shortName} (max. {loc.capacityEvents} inv.)
+                      {loc.shortName} (max. {loc.capacityEvents} {isEn ? "guests" : "inv."})
                     </option>
                   ))}
                 </select>
@@ -214,7 +257,7 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
                   htmlFor="event-guests"
                   className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/80"
                 >
-                  Număr estimat de invitați
+                  {isEn ? "Estimated number of guests" : "Număr estimat de invitați"}
                 </label>
                 <input
                   id="event-guests"
@@ -233,12 +276,12 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
                   className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-4 py-2.5 text-sm text-[#12261E]"
                 />
                 <div className="mt-3 flex items-center gap-3">
-                  <input type="range" min={15} max={selectedLocation.capacityEvents} step={1} value={Math.min(selectedLocation.capacityEvents, Math.max(15, guests || 15))} aria-label="Ajustează numărul de invitați" onChange={(e) => setGuestsInput(e.target.value)} className="h-2 min-w-0 flex-1 cursor-pointer accent-amber-600" />
+                  <input type="range" min={15} max={selectedLocation.capacityEvents} step={1} value={Math.min(selectedLocation.capacityEvents, Math.max(15, guests || 15))} aria-label={isEn ? "Adjust guest count" : "Ajustează numărul de invitați"} onChange={(e) => setGuestsInput(e.target.value)} className="h-2 min-w-0 flex-1 cursor-pointer accent-amber-600" />
                   <output className="min-w-20 text-right text-xs font-semibold tabular-nums text-[#12261E]/65">{Math.min(selectedLocation.capacityEvents, Math.max(15, guests || 15))} / {selectedLocation.capacityEvents}</output>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-2" aria-label="Alege rapid numărul de invitați">
+                <div className="mt-3 flex flex-wrap gap-2" aria-label={isEn ? "Choose a guest count" : "Alege rapid numărul de invitați"}>
                   {[30, 50, 100, 150].map((preset) => (
-                    <button key={preset} type="button" disabled={preset > selectedLocation.capacityEvents} aria-pressed={guests === preset} onClick={() => setGuestsInput(String(preset))} className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-35 ${guests === preset ? "border-[#12261E] bg-[#12261E] text-amber-300" : "border-[#12261E]/15 text-[#12261E]/70 hover:border-amber-600"}`}>{preset} invitați</button>
+                    <button key={preset} type="button" disabled={preset > selectedLocation.capacityEvents} aria-pressed={guests === preset} onClick={() => setGuestsInput(String(preset))} className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-35 ${guests === preset ? "border-[#12261E] bg-[#12261E] text-amber-300" : "border-[#12261E]/15 text-[#12261E]/70 hover:border-amber-600"}`}>{preset} {isEn ? "guests" : "invitați"}</button>
                   ))}
                 </div>
               </div>
@@ -253,72 +296,73 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
               />
               <span className="text-xs leading-relaxed text-[#12261E]">
                 <strong className="block text-sm">
-                  Aplică oferta Winter Moments 2027
+                  {isEn ? "Apply the Winter Moments 2027 offer" : "Aplică oferta Winter Moments 2027"}
                 </strong>
-                Reducere 10% la meniul de eveniment (food &amp; drinks) și avans redus de la
-                30% la 20% pentru evenimente în ianuarie–februarie 2027 (minim 30 persoane).
+                {isEn
+                  ? "Save 10% on the event menu (food and drinks) and pay a reduced 20% deposit instead of 30% for events in January–February 2027 (30 guests minimum)."
+                  : <>Reducere 10% la meniul de eveniment (food &amp; drinks) și avans redus de la 30% la 20% pentru evenimente în ianuarie–februarie 2027 (minim 30 persoane).</>}
               </span>
             </label>
 
             {winterMomentsActive && guests < 30 && (
               <p className="rounded-xl border border-amber-400/50 bg-amber-50 px-4 py-2.5 text-xs text-amber-950">
-                Oferta Winter Moments 2027 se aplică de la <strong>30 de invitați</strong>.
-                Momentan calculăm la tariful standard.
+                {isEn
+                  ? <>The Winter Moments 2027 offer applies to events with at least <strong>30 guests</strong>. The estimate currently uses the standard rate.</>
+                  : <>Oferta Winter Moments 2027 se aplică de la <strong>30 de invitați</strong>. Momentan calculăm la tariful standard.</>}
               </p>
             )}
 
-            {/* Rezultat */}
             <div className="rounded-2xl bg-[#12261E] p-6 text-[#FAF7F2]">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <p className="text-xs uppercase tracking-wider text-amber-300/80">
-                    Total estimat (după ofertă)
+                    {isEn ? "Estimated total (after offer)" : "Total estimat (după ofertă)"}
                   </p>
                   <p className="mt-1 font-serif text-3xl font-semibold text-amber-300">
-                    {calculation.netTotal.toLocaleString("ro-RO")} lei
+                    {calculation.netTotal.toLocaleString(numberLocale)} lei
                   </p>
                   <p className="mt-0.5 text-xs text-[#FAF7F2]/70">
-                    ~{calculation.pricePerGuestNet} lei / invitat · {eventType}
+                    ~{calculation.pricePerGuestNet} lei / {isEn ? "guest" : "invitat"} · {getEventTypeLabel(eventType, isEn)}
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-white/10 bg-[#1B382C] p-4 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-[#FAF7F2]/75">Subtotal standard:</span>
-                    <span>{calculation.grossTotal.toLocaleString("ro-RO")} lei</span>
+                    <span className="text-[#FAF7F2]/75">{isEn ? "Standard subtotal:" : "Subtotal standard:"}</span>
+                    <span>{calculation.grossTotal.toLocaleString(numberLocale)} lei</span>
                   </div>
                   <div className="mt-1.5 flex justify-between text-amber-300">
-                    <span>Reducere ({Math.round(discountRate * 100)}%):</span>
-                    <span>-{calculation.discountAmount.toLocaleString("ro-RO")} lei</span>
+                    <span>{isEn ? "Discount" : "Reducere"} ({Math.round(discountRate * 100)}%):</span>
+                    <span>-{calculation.discountAmount.toLocaleString(numberLocale)} lei</span>
                   </div>
                   <div className="mt-2 flex justify-between border-t border-white/10 pt-2 font-semibold text-white">
-                    <span>Avans estimat ({Math.round(depositRate * 100)}%):</span>
-                    <span>{calculation.depositAmount.toLocaleString("ro-RO")} lei</span>
+                    <span>{isEn ? "Estimated deposit" : "Avans estimat"} ({Math.round(depositRate * 100)}%):</span>
+                    <span>{calculation.depositAmount.toLocaleString(numberLocale)} lei</span>
                   </div>
                 </div>
               </div>
 
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs">
                 <span className="text-[#FAF7F2]/75">
-                  Locație: <strong>{selectedLocation.name}</strong>
+                  {isEn ? "Location:" : "Locație:"} <strong>{selectedLocation.name}</strong>
                 </span>
                 {selectedLocation.eventManager ? (
                   <a
                     href={`mailto:${selectedLocation.eventManager.email}?subject=${encodeURIComponent(
-                      `Cerere ofertă ${eventType} - ${selectedLocation.shortName} (${guests} inv.)`
+                      `${isEn ? "Event inquiry" : "Cerere ofertă"} ${getEventTypeLabel(eventType, isEn)} - ${selectedLocation.shortName} (${guests} ${isEn ? "guests" : "inv."})`
                     )}`}
                     className="rounded-full bg-amber-500 px-5 py-2.5 font-semibold text-[#12261E] transition hover:bg-amber-400 motion-reduce:transition-none"
                   >
-                    Cere ofertă pe email
+                    {isEn ? "Request a quote by email" : "Cere ofertă pe email"}
                   </a>
                 ) : (
                   <a
                     href={`mailto:${selectedLocation.email}?subject=${encodeURIComponent(
-                      `Cerere ofertă ${eventType} - ${selectedLocation.shortName}`
+                      `${isEn ? "Event inquiry" : "Cerere ofertă"} ${getEventTypeLabel(eventType, isEn)} - ${selectedLocation.shortName}`
                     )}`}
                     className="rounded-full bg-amber-500 px-5 py-2.5 font-semibold text-[#12261E] transition hover:bg-amber-400 motion-reduce:transition-none"
                   >
-                    Contactează locația
+                    {isEn ? "Contact the location" : "Contactează locația"}
                   </a>
                 )}
               </div>
@@ -326,14 +370,13 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
           </div>
         </section>
 
-        {/* Event Managers */}
         <aside className="space-y-4 lg:col-span-5">
           <div className="rounded-2xl border border-[#12261E]/15 bg-white p-6">
             <h2 className="font-serif text-xl font-semibold text-[#12261E]">
-              Coordonatori evenimente
+              {isEn ? "Event coordinators" : "Coordonatori evenimente"}
             </h2>
             <p className="mt-1 text-xs text-[#12261E]/70">
-              Discută direct cu echipa fiecărei case pentru disponibilitate și meniuri.
+              {isEn ? "Contact each venue’s team directly about availability and menus." : "Discută direct cu echipa fiecărei case pentru disponibilitate și meniuri."}
             </p>
 
             <ul className="mt-4 space-y-3">
@@ -344,7 +387,7 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-[#12261E]">{loc.shortName}</span>
-                    <span className="text-[#12261E]/65">max. {loc.capacityEvents} inv.</span>
+                    <span className="text-[#12261E]/65">{isEn ? "max." : "max."} {loc.capacityEvents} {isEn ? "guests" : "inv."}</span>
                   </div>
                   {loc.eventManager ? (
                     <div className="mt-1.5 space-y-0.5 text-[#12261E]/80">
@@ -370,7 +413,7 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
                     </div>
                   ) : (
                     <p className="mt-1.5 text-[#12261E]/75">
-                      Solicitări prin{" "}
+                      {isEn ? "For inquiries, email " : "Solicitări prin "}
                       <a href={`mailto:${loc.email}`} className="underline">
                         {loc.email}
                       </a>
@@ -382,7 +425,7 @@ export default function EventsPage({ initialEventType = "Corporate" }: { initial
           </div>
         </aside>
       </div>
-      <section id="solicitare-oferta" className="mt-12 scroll-mt-24" aria-label="Formular solicitare ofertă">
+      <section id="solicitare-oferta" className="mt-12 scroll-mt-24" aria-label={isEn ? "Event inquiry form" : "Formular solicitare ofertă"}>
         <EventInquiryForm initialType={eventType} selectedType={eventType} onTypeChange={setEventType} />
       </section>
       </div>

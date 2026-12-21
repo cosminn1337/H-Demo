@@ -7,6 +7,7 @@ import { LOCATIONS } from "@/data/locations";
 import { NAV_COPY } from "@/lib/nav-copy";
 import { useLocale } from "@/lib/useLocale";
 import { localePath } from "@/lib/locale-path";
+import { translateCityToEnglish } from "@/data/home-translations";
 
 const NAV_LINKS = [
   { href: "/", key: "home" },
@@ -65,15 +66,16 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav aria-label="Navigație principală" className="hidden items-center gap-5 lg:gap-7 xl:flex">
+        <nav aria-label={locale === "en" ? "Main navigation" : "Navigație principală"} className="hidden items-center gap-5 lg:gap-7 xl:flex">
           {NAV_LINKS.map((item) => {
+            const targetHref = localePath(locale, item.href);
             const isActive = item.href === "/"
-              ? pathname === "/"
-              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              ? pathname === `/${locale}` || pathname === "/"
+              : pathname === targetHref || pathname.startsWith(`${targetHref}/`);
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={targetHref}
                 className={`text-[13px] font-medium transition-colors ${
                   isActive
                     ? "text-amber-300 underline decoration-amber-400/70 underline-offset-8"
@@ -115,7 +117,7 @@ export function Navbar() {
                   >
                     <div>
                       <p className="font-semibold text-[#FAF7F2]">{loc.shortName}</p>
-                      <p className="text-[11px] text-amber-200/70">{loc.city}</p>
+                      <p className="text-[11px] text-amber-200/70">{locale === "en" ? translateCityToEnglish(loc.city) : loc.city}</p>
                     </div>
                     <span className="font-medium text-amber-300">{loc.phone}</span>
                   </a>
@@ -153,7 +155,7 @@ export function Navbar() {
           </div>
 
           <Link
-            href="/rezervari"
+            href={localePath(locale, "/rezervari")}
             className="rounded-full bg-amber-500 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#12261E] shadow transition hover:-translate-y-0.5 hover:bg-amber-400"
           >
             {copy.reserve}
@@ -179,7 +181,7 @@ export function Navbar() {
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.href}
-                href={item.href}
+                href={localePath(locale, item.href)}
                 onClick={() => setMobileOpen(false)}
                 className="rounded-lg px-3 py-2 text-sm font-medium text-[#FAF7F2] hover:bg-[#1B382C]"
               >
@@ -210,7 +212,7 @@ export function Navbar() {
                 </button>
               </div>
               <Link
-                href="/rezervari"
+                href={localePath(locale, "/rezervari")}
                 onClick={() => setMobileOpen(false)}
                 className="rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-[#12261E]"
               >

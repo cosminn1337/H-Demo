@@ -16,6 +16,14 @@ import {
 import { Icon } from "@/components/ui/Icon";
 import { EmailComposeOptions } from "@/components/events/EmailComposeOptions";
 import { hasArtisticPerformance } from "@/data/artistic-program";
+import { useLocale } from "@/lib/useLocale";
+import { localePath } from "@/lib/locale-path";
+import { translateCityToEnglish } from "@/data/home-translations";
+import {
+  translateHolidayHoursToEnglish,
+  translateHolidayNameToEnglish,
+  translateZoneToEnglish,
+} from "@/data/location-translations";
 
 interface ReservationModalProps {
   initialLocationId?: LocationId;
@@ -40,6 +48,8 @@ export function ReservationModal({
   onClose,
   compact = false,
 }: ReservationModalProps) {
+  const { locale } = useLocale();
+  const isEn = locale === "en";
   const [locationId, setLocationId] = useState<LocationId>(initialLocationId);
   const [date, setDate] = useState<string>(initialDate);
   const [time, setTime] = useState<string>(() => {
@@ -63,10 +73,16 @@ export function ReservationModal({
   const guests = Number.isFinite(parsedGuests) ? parsedGuests : 0;
 
   const location = useMemo(() => getLocationById(locationId), [locationId]);
-
   const activeZone: DiningZone = location.zones.includes(zone)
     ? zone
     : location.zones[0];
+  const displayDate = useMemo(() => new Intl.DateTimeFormat(isEn ? "en-GB" : "ro-RO", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T12:00:00Z`)), [date, isEn]);
+  const displayZone = isEn ? translateZoneToEnglish(activeZone) : activeZone;
 
   const holidayInfo = useMemo(
     () => getHolidayInfoForDate(date, location),
@@ -92,26 +108,27 @@ export function ReservationModal({
     [location, date, time, guests, fullName, email, phone, minimumDate]
   );
 
-  const emailSubject = `Cerere rezervare · ${location.shortName} · ${date} ${time}`;
+  const emailSubject = isEn
+    ? `Reservation request · ${location.shortName} · ${date} ${time}`
+    : `Cerere rezervare · ${location.shortName} · ${date} ${time}`;
   const emailBody = useMemo(() => [
-      `Nume: ${fullName.trim()}`,
-      `Locație: ${location.name}`,
-      `Data: ${date}`,
-      `Ora: ${time}`,
-      `Număr persoane: ${guests}`,
-      `Zonă preferată: ${activeZone}`,
-      `Telefon: ${phone.trim()}`,
+      `${isEn ? "Name" : "Nume"}: ${fullName.trim()}`,
+      `${isEn ? "Location" : "Locație"}: ${location.name}`,
+      `${isEn ? "Date" : "Data"}: ${isEn ? displayDate : date}`,
+      `${isEn ? "Time" : "Ora"}: ${time}`,
+      `${isEn ? "Number of guests" : "Număr persoane"}: ${guests}`,
+      `${isEn ? "Preferred area" : "Zonă preferată"}: ${displayZone}`,
+      `${isEn ? "Phone" : "Telefon"}: ${phone.trim()}`,
       `Email: ${email.trim()}`,
-      notes.trim() ? `Note: ${notes.trim()}` : "",
-    ].filter(Boolean).join("\n"), [location, date, time, fullName, guests, activeZone, phone, email, notes]);
-  const mailtoHref = `mailto:${location.email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+      notes.trim() ? `${isEn ? "Notes" : "Note"}: ${notes.trim()}` : "",
+    ].filter(Boolean).join("\n"), [location, date, displayDate, time, fullName, guests, displayZone, phone, email, notes, isEn]);
 
   const copyRequest = async () => {
     try {
-      await navigator.clipboard.writeText(`Către: ${location.email}\nSubiect: ${emailSubject}\n\n${emailBody}`);
-      setCopyStatus("Cererea a fost copiată. O poți lipi într-un mesaj către locație.");
+      await navigator.clipboard.writeText(`${isEn ? "To" : "Către"}: ${location.email}\n${isEn ? "Subject" : "Subiect"}: ${emailSubject}\n\n${emailBody}`);
+      setCopyStatus(isEn ? "Request copied. You can paste it into a message to the venue." : "Cererea a fost copiată. O poți lipi într-un mesaj către locație.");
     } catch {
-      setCopyStatus("Copierea automată nu este disponibilă. Selectează și copiază detaliile de mai jos.");
+      setCopyStatus(isEn ? "Automatic copy is unavailable. Please copy the details manually." : "Copierea automată nu este disponibilă. Selectează și copiază detaliile de mai jos.");
     }
   };
 
@@ -161,15 +178,15 @@ export function ReservationModal({
       <div className="flex items-start justify-between gap-4 border-b border-[#12261E]/10 pb-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">
-            Rezervare validată pe locație
+            {isEn ? "Availability checked by location" : "Rezervare validată pe locație"}
           </p>
           <h2 className="mt-1 font-serif text-2xl font-semibold text-[#12261E]">
-            {location.shortName} · {location.city}
+            {location.shortName} · {isEn ? translateCityToEnglish(location.city) : location.city}
           </h2>
           <p className="mt-1 text-xs text-[#12261E]/70">
             {holidayInfo
-              ? `Program special (${holidayInfo.label}): ${holidayInfo.hours}`
-              : `Program în această zi: ${serviceHours.open}–${serviceHours.close}`} · Tel:{" "}
+              ? `${isEn ? "Special hours" : "Program special"} (${isEn ? translateHolidayNameToEnglish(holidayInfo.label) : holidayInfo.label}): ${isEn ? translateHolidayHoursToEnglish(holidayInfo.hours) : holidayInfo.hours}`
+              : `${isEn ? "Hours today" : "Program în această zi"}: ${serviceHours.open}–${serviceHours.close}`} · {isEn ? "Phone" : "Tel"}:{" "}
             <a
               href={`tel:${location.phone.replace(/\s+/g, "")}`}
               className="font-semibold text-[#12261E] underline decoration-amber-500/60"
@@ -183,15 +200,14 @@ export function ReservationModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Închide formularul de rezervare"
+            aria-label={isEn ? "Close reservation form" : "Închide formularul de rezervare"}
             className="rounded-lg border border-[#12261E]/20 px-3 py-1.5 text-xs font-semibold text-[#12261E] hover:bg-[#FAF7F2]"
           >
-            Închide
+            {isEn ? "Close" : "Închide"}
           </button>
         )}
       </div>
 
-      {/* Alertă program de sărbători */}
       {holidayInfo && (
         <div
           className={`mt-5 rounded-xl border px-4 py-3 text-xs ${
@@ -200,26 +216,24 @@ export function ReservationModal({
               : "border-amber-400/50 bg-amber-50 text-amber-950"
           }`}
         >
-          <strong>Program special ({holidayInfo.label}):</strong>{" "}
-          {holidayInfo.hours}.
+          <strong>{isEn ? "Special opening hours" : "Program special"} ({isEn ? translateHolidayNameToEnglish(holidayInfo.label) : holidayInfo.label}):</strong>{" "}
+          {isEn ? translateHolidayHoursToEnglish(holidayInfo.hours) : holidayInfo.hours}.
         </div>
       )}
 
-      {/* Redirecționare automată pentru grupuri mari */}
       {validation.shouldRedirectToEvents && (
         <div className="mt-5 rounded-xl border border-amber-500/40 bg-[#12261E] p-4 text-xs text-[#FAF7F2]">
           <p className="font-semibold text-amber-300">
-            Grup de {guests} persoane — recomandăm fluxul de Evenimente
+            {isEn ? `Group of ${guests} — we recommend our events team` : `Grup de ${guests} persoane — recomandăm fluxul de Evenimente`}
           </p>
           <p className="mt-1 text-[#FAF7F2]/80">
-            Pentru mese mari (15+ oaspeți), poți beneficia de meniuri dedicate și
-            oferte sezoniere precum Winter Moments 2027.
+            {isEn ? "For larger groups (15+ guests), ask about dedicated menus and seasonal offers such as Winter Moments 2027." : "Pentru mese mari (15+ oaspeți), poți beneficia de meniuri dedicate și oferte sezoniere precum Winter Moments 2027."}
           </p>
           <Link
-            href="/evenimente"
+            href={localePath(locale, "/evenimente")}
             className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-amber-500 px-4 py-2 font-semibold text-[#12261E] hover:bg-amber-400"
           >
-            Mergi la Evenimente &amp; Oferte
+            {isEn ? "Explore events and offers" : "Mergi la Evenimente &amp; Oferte"}
           </Link>
         </div>
       )}
@@ -236,19 +250,19 @@ export function ReservationModal({
             </span>
             <div>
               <p className="font-serif text-lg font-semibold text-[#12261E]">
-                Cererea pentru {location.shortName} este pregătită
+                {isEn ? `Request for ${location.shortName} is ready` : `Cererea pentru ${location.shortName} este pregătită`}
               </p>
               <p className="mt-0.5 text-xs text-[#12261E]/70">
-                Alege cum vrei să o trimiți. Rezervarea se confirmă după răspunsul locației.
+                {isEn ? "Choose how you want to send it. Your booking is confirmed once the venue replies." : "Alege cum vrei să o trimiți. Rezervarea se confirmă după răspunsul locației."}
               </p>
             </div>
           </div>
 
           <div className="mt-4 grid gap-2 rounded-xl border border-[#12261E]/10 bg-white p-4 text-xs sm:grid-cols-2">
-            <div><span className="text-[#12261E]/55">Locație:</span> <span className="font-semibold">{location.name}</span></div>
-            <div><span className="text-[#12261E]/55">Data & ora:</span> <span className="font-semibold">{date} · {time}</span></div>
-            <div><span className="text-[#12261E]/55">Persoane:</span> <span className="font-semibold">{guests} · Zona {activeZone}</span></div>
-            {fullName && <div><span className="text-[#12261E]/55">Pe numele:</span> <span className="font-semibold">{fullName}</span></div>}
+            <div><span className="text-[#12261E]/55">{isEn ? "Location:" : "Locație:"}</span> <span className="font-semibold">{location.name}</span></div>
+            <div><span className="text-[#12261E]/55">{isEn ? "Date & time:" : "Data & ora:"}</span> <span className="font-semibold">{isEn ? displayDate : date} · {time}</span></div>
+            <div><span className="text-[#12261E]/55">{isEn ? "Guests:" : "Persoane:"}</span> <span className="font-semibold">{guests} · {isEn ? "Area" : "Zona"} {displayZone}</span></div>
+            {fullName && <div><span className="text-[#12261E]/55">{isEn ? "Under name:" : "Pe numele:"}</span> <span className="font-semibold">{fullName}</span></div>}
           </div>
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -257,14 +271,14 @@ export function ReservationModal({
               onClick={() => setShowEmailOptions((prev) => !prev)}
               className="inline-flex min-h-11 items-center rounded-full bg-[#12261E] px-5 py-2.5 text-xs font-semibold text-amber-300 transition hover:bg-[#1B382C]"
             >
-              Deschide aplicația de email
+              {isEn ? "Open email app" : "Deschide aplicația de email"}
             </button>
             <button
               type="button"
               onClick={copyRequest}
               className="inline-flex min-h-11 items-center rounded-full border border-[#12261E]/20 bg-white px-5 py-2.5 text-xs font-semibold text-[#12261E] transition hover:border-amber-700 hover:bg-amber-50"
             >
-              Copiază cererea
+              {isEn ? "Copy request" : "Copiază cererea"}
             </button>
             <button
               type="button"
@@ -274,7 +288,7 @@ export function ReservationModal({
               }}
               className="ml-auto text-xs font-semibold text-[#12261E]/65 underline underline-offset-4 hover:text-[#12261E]"
             >
-              Modifică rezervarea
+              {isEn ? "Edit reservation" : "Modifică rezervarea"}
             </button>
           </div>
 
@@ -292,13 +306,12 @@ export function ReservationModal({
       )}
 
       <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
-        {/* Locație */}
         <div>
           <label
             htmlFor="res-location"
             className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/80"
           >
-            Alege locația
+            {isEn ? "Choose a location" : "Alege locația"}
           </label>
           <select
             id="res-location"
@@ -309,20 +322,19 @@ export function ReservationModal({
           >
             {LOCATIONS.map((loc) => (
               <option key={loc.id} value={loc.id}>
-                {loc.shortName} ({loc.city}) — {loc.hours.open}–{loc.hours.close}
+                {loc.shortName} ({isEn ? translateCityToEnglish(loc.city) : loc.city}) — {loc.hours.open}–{loc.hours.close}
               </option>
             ))}
           </select>
         </div>
 
-        {/* Dată, Ora, Persoane */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <label
               htmlFor="res-date"
               className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/80"
             >
-              Data
+              {isEn ? "Date" : "Data"}
             </label>
             <input
               id="res-date"
@@ -341,22 +353,22 @@ export function ReservationModal({
             <label
               className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/80"
             >
-              Ora preferată
+              {isEn ? "Preferred time" : "Ora preferată"}
             </label>
             {holidayInfo?.isClosed ? (
-              <p className="mt-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-900">Restaurant închis în această zi</p>
+              <p className="mt-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-900">{isEn ? "The restaurant is closed on this date." : "Restaurant închis în această zi"}</p>
             ) : (
               <>
-                <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Alege o oră preferată">
+                <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={isEn ? "Choose a preferred time" : "Alege o oră preferată"}>
                   {suggestedTimes.map((suggestedTime) => (
                     <button key={suggestedTime} type="button" aria-pressed={time === suggestedTime} onClick={() => { setTime(suggestedTime); setSubmitted(false); }} className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors motion-reduce:transition-none ${time === suggestedTime ? "border-[#12261E] bg-[#12261E] text-amber-300" : "border-[#12261E]/15 bg-[#FAF7F2] text-[#12261E]/75 hover:border-amber-600"}`}>
                       {hasArtisticPerformance(locationId, date, suggestedTime) ? <Icon name="music" size={13} /> : <Icon name="clock" size={13} />}{suggestedTime}
                     </button>
                   ))}
-                  <button type="button" aria-expanded={customTimeOpen} aria-controls="res-time" onClick={() => setCustomTimeOpen((open) => !open)} className="min-h-10 rounded-full border border-dashed border-[#12261E]/25 bg-white px-3 text-xs text-[#12261E]/70 transition hover:border-amber-600 hover:text-[#12261E] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100">{customTimeOpen ? "Închide" : "Altă oră"}</button>
-                  {customTimeOpen && <><label className="sr-only" htmlFor="res-time">Alege o altă oră</label><input id="res-time" type="time" value={time} required min={serviceHours.open} max={serviceHours.close === "24:00" ? "23:59" : serviceHours.close} onChange={(e) => { setTime(e.target.value); setSubmitted(false); }} className="min-h-10 rounded-full border border-[#12261E]/15 bg-white px-3 text-xs text-[#12261E] focus:border-amber-600 focus:outline-none" /></>}
+                  <button type="button" aria-expanded={customTimeOpen} aria-controls="res-time" onClick={() => setCustomTimeOpen((open) => !open)} className="min-h-10 rounded-full border border-dashed border-[#12261E]/25 bg-white px-3 text-xs text-[#12261E]/70 transition hover:border-amber-600 hover:text-[#12261E] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100">{customTimeOpen ? (isEn ? "Close" : "Închide") : (isEn ? "Other time" : "Altă oră")}</button>
+                  {customTimeOpen && <><label className="sr-only" htmlFor="res-time">{isEn ? "Choose another time" : "Alege o altă oră"}</label><input id="res-time" type="time" value={time} required min={serviceHours.open} max={serviceHours.close === "24:00" ? "23:59" : serviceHours.close} onChange={(e) => { setTime(e.target.value); setSubmitted(false); }} className="min-h-10 rounded-full border border-[#12261E]/15 bg-white px-3 text-xs text-[#12261E] focus:border-amber-600 focus:outline-none" /></>}
                 </div>
-                <p className="mt-2 text-[11px] leading-5 text-[#12261E]/55">Intervalul preferat este confirmat de restaurant după trimiterea solicitării.</p>
+                <p className="mt-2 text-[11px] leading-5 text-[#12261E]/55">{isEn ? "Your preferred time will be confirmed by the restaurant after you send the request." : "Intervalul preferat este confirmat de restaurant după trimiterea solicitării."}</p>
               </>
             )}
           </div>
@@ -366,7 +378,7 @@ export function ReservationModal({
               htmlFor="res-guests"
               className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/80"
             >
-              Persoane
+              {isEn ? "Guests" : "Persoane"}
             </label>
             <input
               id="res-guests"
@@ -389,12 +401,11 @@ export function ReservationModal({
           </div>
         </div>
 
-        {/* Zonă */}
         <div>
           <span className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/80">
-            Zonă preferată
+            {isEn ? "Preferred area" : "Zonă preferată"}
           </span>
-          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Alege zona preferată">
+          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={isEn ? "Choose your preferred area" : "Alege zona preferată"}>
             {location.zones.map((availableZone) => {
               const selected = activeZone === availableZone;
               return (
@@ -412,21 +423,20 @@ export function ReservationModal({
                       : "border-[#12261E]/20 bg-[#FAF7F2] text-[#12261E] hover:border-amber-600"
                   }`}
                 >
-                  {availableZone}
+                  {isEn ? translateZoneToEnglish(availableZone) : availableZone}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Date de contact */}
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
             <label
               htmlFor="res-name"
               className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/80"
             >
-              Nume complet
+              {isEn ? "Full name" : "Nume complet"}
             </label>
             <input
               id="res-name"
@@ -436,7 +446,7 @@ export function ReservationModal({
                 setFullName(e.target.value);
                 setSubmitted(false);
               }}
-              placeholder="ex: Andrei Popescu"
+              placeholder={isEn ? "e.g. Alex Smith" : "ex: Andrei Popescu"}
               autoComplete="name"
               required
               className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#12261E] focus:border-amber-600 focus:outline-none"
@@ -448,7 +458,7 @@ export function ReservationModal({
               htmlFor="res-phone"
               className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/80"
             >
-              Telefon
+              {isEn ? "Phone" : "Telefon"}
             </label>
             <input
               id="res-phone"
@@ -480,7 +490,7 @@ export function ReservationModal({
                 setEmail(e.target.value);
                 setSubmitted(false);
               }}
-              placeholder="nume@exemplu.ro"
+              placeholder={isEn ? "name@example.com" : "nume@exemplu.ro"}
               autoComplete="email"
               required
               className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#12261E] focus:border-amber-600 focus:outline-none"
@@ -488,13 +498,12 @@ export function ReservationModal({
           </div>
         </div>
 
-        {/* Note */}
         <div>
           <label
             htmlFor="res-notes"
             className="block text-xs font-semibold uppercase tracking-wider text-[#12261E]/80"
           >
-            Preferințe / Note pentru masă (opțional)
+            {isEn ? "Preferences / Notes (optional)" : "Preferințe / Note pentru masă (opțional)"}
           </label>
           <textarea
             id="res-notes"
@@ -504,26 +513,25 @@ export function ReservationModal({
               setNotes(e.target.value);
               setSubmitted(false);
             }}
-            placeholder="ex: scaun copil, alergii, platou pregătit la sosire..."
+            placeholder={isEn ? "e.g. high chair, allergies, platter ready on arrival..." : "ex: scaun copil, alergii, platou pregătit la sosire..."}
             className="mt-1.5 w-full rounded-xl border border-[#12261E]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#12261E] focus:border-amber-600 focus:outline-none"
           />
         </div>
 
-        {/* Erori de validare */}
         {!validation.valid && attemptedSubmit && (
           <ul
             role="alert"
             className="space-y-1 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs text-red-900"
           >
             {validation.errors.map((err) => (
-              <li key={err}>• {err}</li>
+              <li key={err}>• {isEn ? translateReservationError(err) : err}</li>
             ))}
           </ul>
         )}
 
         <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-[#12261E]/65">
-            Email direct locație:{" "}
+            {isEn ? "Email the location directly: " : "Email direct locație: "}
             <a href={`mailto:${location.email}`} className="font-medium text-amber-900 underline decoration-amber-500/60 underline-offset-2">
               {location.email}
             </a>
@@ -533,10 +541,44 @@ export function ReservationModal({
             disabled={holidayInfo?.isClosed === true}
             className="min-h-11 rounded-full bg-[#12261E] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-amber-300 transition hover:bg-[#1B382C] disabled:cursor-not-allowed disabled:opacity-45 motion-reduce:transition-none"
           >
-            {holidayInfo?.isClosed ? "Restaurantul este închis" : "Pregătește cererea"}
+            {holidayInfo?.isClosed
+              ? isEn
+                ? "Restaurant is closed"
+                : "Restaurantul este închis"
+              : isEn
+              ? "Prepare request"
+              : "Pregătește cererea"}
           </button>
         </div>
       </form>
     </div>
   );
+}
+
+function translateReservationError(error: string): string {
+  const fixedTranslations: Record<string, string> = {
+    "Te rugăm să introduci numele persoanei pentru rezervare.": "Please enter the name for the reservation.",
+    "Alege o dată validă, începând de astăzi.": "Please choose a valid date from today onwards.",
+    "Numărul de persoane trebuie să fie între 1 și 60.": "The number of guests must be between 1 and 60.",
+    "Te rugăm să introduci o adresă de email validă.": "Please enter a valid email address.",
+    "Te rugăm să introduci un număr de telefon valid.": "Please enter a valid phone number.",
+  };
+  if (fixedTranslations[error]) return fixedTranslations[error];
+
+  const closedMatch = /^Pe (.+), (.+) nu primește rezervări standard \((.+)\)\.$/.exec(error);
+  if (closedMatch) {
+    return `Standard reservations are unavailable at ${closedMatch[2]} on ${translateHolidayNameToEnglish(closedMatch[1])} (${translateHolidayHoursToEnglish(closedMatch[3])}).`;
+  }
+
+  const hoursMatch = /^Ora (.+) este în afara programului( special)? pentru (.+) \((.+)–(.+)\)\.$/.exec(error);
+  if (hoursMatch) {
+    return `Time ${hoursMatch[1]} is outside the${hoursMatch[2] ? " special" : ""} opening hours at ${hoursMatch[3]} (${hoursMatch[4]}–${hoursMatch[5]}).`;
+  }
+
+  const unknownHoursMatch = /^Nu am putut determina programul pentru (.+) în data selectată\.$/.exec(error);
+  if (unknownHoursMatch) {
+    return `We could not determine the opening hours for ${unknownHoursMatch[1]} on the selected date.`;
+  }
+
+  return error;
 }

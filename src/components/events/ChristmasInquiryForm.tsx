@@ -34,19 +34,37 @@ export function ChristmasInquiryForm() {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const restaurant = RESTAURANTS.find((item) => item.name === data.get("restaurant")) ?? RESTAURANTS[0];
-    const extras = data.getAll("extra").join(", ") || (isEn ? "No extra services selected" : "Niciun serviciu suplimentar selectat");
-    const body = [
-      `Nume: ${data.get("nume")} ${data.get("prenume")}`,
-      `Telefon: ${data.get("telefon")}`,
-      `Email: ${data.get("email")}`,
-      `Restaurant: ${data.get("restaurant")}`,
-      `Număr participanți: ${data.get("participanti")}`,
-      `Data: ${data.get("data")}`,
-      `Ora: ${data.get("ora")}`,
-      `Exclusivitate: ${exclusive}`,
-      `Servicii solicitate: ${extras}`,
-      `Mențiuni: ${data.get("mentiuni")}`,
-    ].join("\n");
+    const extras = data.getAll("extra")
+      .map((value) => {
+        const extra = EXTRAS.find((item) => item.ro === value);
+        return isEn ? extra?.en ?? String(value) : String(value);
+      })
+      .join(", ") || (isEn ? "No extra services selected" : "Niciun serviciu suplimentar selectat");
+    const body = isEn
+      ? [
+          `Name: ${data.get("nume")} ${data.get("prenume")}`,
+          `Phone: ${data.get("telefon")}`,
+          `Email: ${data.get("email")}`,
+          `Restaurant: ${data.get("restaurant")}`,
+          `Number of guests: ${data.get("participanti")}`,
+          `Date: ${data.get("data")}`,
+          `Time: ${data.get("ora")}`,
+          `Exclusivity: ${exclusive === "Da" ? "Yes" : "No"}`,
+          `Requested services: ${extras}`,
+          `Notes: ${data.get("mentiuni")}`,
+        ].join("\n")
+      : [
+          `Nume: ${data.get("nume")} ${data.get("prenume")}`,
+          `Telefon: ${data.get("telefon")}`,
+          `Email: ${data.get("email")}`,
+          `Restaurant: ${data.get("restaurant")}`,
+          `Număr participanți: ${data.get("participanti")}`,
+          `Data: ${data.get("data")}`,
+          `Ora: ${data.get("ora")}`,
+          `Exclusivitate: ${exclusive}`,
+          `Servicii solicitate: ${extras}`,
+          `Mențiuni: ${data.get("mentiuni")}`,
+        ].join("\n");
     setPreparedEmail({
       to: restaurant.email,
       subject: isEn ? "Christmas Party 2026 Inquiry" : "Solicitare ofertă Petrecere de Crăciun 2026",

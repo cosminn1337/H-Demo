@@ -1,6 +1,5 @@
 /**
- * Traduceri EN pentru promoțiile afișate pe pagina principală.
- * Modul folosit doar de Server Components, ca să nu intre în bundle-ul clientului.
+ * English copy for promotional cards across the site.
  */
 export interface PromotionEnglish {
   title: string;
@@ -16,4 +15,6 @@ export const PROMOTION_EN: Record<string, PromotionEnglish> = {
   "out4food-cashback": { title: "OUT4FOOD — Cashback on every visit", summary: "Three loyalty tiers for Hanu' Berarilor guests: Silver 8%, Gold 10% and Ambassador 12% cashback.", badge: "Loyalty", highlight: "8% / 10% / 12% cashback" },
   pranzeala: { title: "Lunch at the Han", summary: "A lunch menu made for the office break, served quickly at our Bucharest locations.", badge: "Lunch", highlight: "Monday – Friday" },
   "meniul-zilei-cluj": { title: "Daily Menu at Palatul Mikes, Cluj", summary: "A dedicated lunch offer in Piața Muzeului, with freshly prepared soup and main course every day.", badge: "Cluj-Napoca", highlight: "Monday – Friday" },
+  "meniu-de-post": { title: "Plant-Based Menu", summary: "Traditional Romanian dishes made without animal products, available at all our breweries.", badge: "Seasonal" },
+  "martea-berii-2023": { title: "Beer Tuesday (archive)", summary: "A past campaign kept in the archive for editorial transparency.", badge: "Archived" },
 };

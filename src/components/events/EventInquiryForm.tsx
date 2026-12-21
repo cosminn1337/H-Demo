@@ -39,6 +39,17 @@ const EXCLUSIONS = [
 ];
 
 const TIME_OPTIONS = ["12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00"];
+const FIELD_LABELS_EN: Record<string, string> = {
+  Nume: "Last name",
+  Prenume: "First name",
+  Telefon: "Phone",
+  "Număr participanți": "Number of guests",
+  Data: "Date",
+  Ora: "Time",
+  Exclusivitate: "Exclusivity",
+  "Oferta să nu conțină": "Exclude from offer",
+  "Mențiuni speciale": "Special notes",
+};
 
 export function EventInquiryForm({ initialType = "Nuntă", selectedType, onTypeChange }: EventInquiryFormProps) {
   const { locale } = useLocale();
@@ -57,14 +68,26 @@ export function EventInquiryForm({ initialType = "Nuntă", selectedType, onTypeC
   function submitInquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
+    const typeLabel = EVENT_TYPES.find((item) => item.value === type)?.en ?? type;
     const lines = [...formData.entries()]
       .filter(([key]) => key !== "eventType" && key !== "locationId")
-      .map(([key, value]) => `${key}: ${String(value)}`);
-    const subject = `${isEn ? "Event inquiry" : "Solicitare ofertă"} ${type} · ${location.shortName}`;
+      .map(([key, value]) => {
+        const rawValue = String(value);
+        const label = isEn ? FIELD_LABELS_EN[key] ?? key : key;
+        const translatedValue = isEn && key === "Exclusivitate"
+          ? rawValue === "Da" ? "Yes" : "No"
+          : isEn && key === "Oferta să nu conțină"
+            ? EXCLUSIONS.find((item) => item.ro === rawValue)?.en ?? rawValue
+            : rawValue;
+        return `${label}: ${translatedValue}`;
+      });
+    const subject = `${isEn ? "Event inquiry" : "Solicitare ofertă"} ${isEn ? typeLabel : type} · ${location.shortName}`;
     setPreparedEmail({
       to: location.eventManager?.email ?? location.email,
       subject,
-      body: [`Tip eveniment: ${type}`, `Locație: ${location.name}`, ...lines].join("\n"),
+      body: isEn
+        ? [`Event type: ${typeLabel}`, `Location: ${location.name}`, ...lines].join("\n")
+        : [`Tip eveniment: ${type}`, `Locație: ${location.name}`, ...lines].join("\n"),
     });
   }
 
@@ -103,7 +126,7 @@ export function EventInquiryForm({ initialType = "Nuntă", selectedType, onTypeC
           </select>
         </label>
         <label className={labelClass}>
-          Restaurant *
+          {isEn ? "Restaurant" : "Restaurant"} *
           <select name="locationId" value={locationId} onChange={(event) => setLocationId(event.target.value as LocationId)} className={inputClass}>
             {LOCATIONS.map((item) => (
               <option key={item.id} value={item.id}>

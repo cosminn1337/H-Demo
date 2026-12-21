@@ -45,8 +45,8 @@ function getUpcomingShows(now: Date): ShowLink[] {
 }
 
 function reservationLabel(show: ShowLink, en: boolean) {
-  if (show.time < "16:00") return en ? (show.isToday ? "Book for lunch" : `Book for ${show.dayLabel} lunch`) : (show.isToday ? "Rezervă pentru prânz" : `Rezervă pentru ${show.dayLabel.toLowerCase()} la prânz`);
-  return en ? (show.isToday ? "Book for tonight" : `Book for ${show.dayLabel}`) : (show.isToday ? "Rezervă pentru această seară" : `Rezervă pentru ${show.dayLabel.toLowerCase()}`);
+  if (show.time < "16:00") return en ? (show.isToday ? "Book for lunch" : `Book for ${showDay(show, true)} lunch`) : (show.isToday ? "Rezervă pentru prânz" : `Rezervă pentru ${show.dayLabel.toLowerCase()} la prânz`);
+  return en ? (show.isToday ? "Book for tonight" : `Book for ${showDay(show, true)}`) : (show.isToday ? "Rezervă pentru această seară" : `Rezervă pentru ${show.dayLabel.toLowerCase()}`);
 }
 
 function showDay(show: ShowLink, en: boolean) {

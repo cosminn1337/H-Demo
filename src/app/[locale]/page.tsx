@@ -322,7 +322,7 @@ async function HomeContent({ params }: { params: Promise<{ locale: string }> }) 
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
             <span className="font-serif text-2xl font-semibold text-amber-800">
-              40,9 lei{" "}
+              {isEn ? "40.9 lei" : "40,9 lei"}{" "}
               <span className="font-sans text-xs font-medium text-[#12261E]/60">
                 {isEn ? "/ meal" : "/ meniu"}
               </span>
