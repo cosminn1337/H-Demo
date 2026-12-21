@@ -7,8 +7,8 @@ export default function NotFound() {
       <h1 className="mt-3 font-serif text-4xl font-semibold text-[#12261E] sm:text-5xl">Nu am găsit pagina</h1>
       <p className="mt-4 max-w-xl text-sm leading-7 text-[#12261E]/70">Adresa poate fi greșită sau pagina s-a mutat. Te poți întoarce la casele Hanu&apos; Berarilor.</p>
       <div className="mt-7 flex flex-wrap justify-center gap-3">
-        <Link href="/" className="inline-flex min-h-11 items-center rounded-full bg-[#12261E] px-5 text-sm font-semibold text-amber-300">Pagina principală</Link>
-        <Link href="/restaurante" className="inline-flex min-h-11 items-center rounded-full border border-[#12261E]/20 px-5 text-sm font-semibold text-[#12261E]">Vezi restaurantele</Link>
+        <Link href="/ro" className="inline-flex min-h-11 items-center rounded-full bg-[#12261E] px-5 text-sm font-semibold text-amber-300">Pagina principală (RO)</Link>
+        <Link href="/en" className="inline-flex min-h-11 items-center rounded-full border border-[#12261E]/20 px-5 text-sm font-semibold text-[#12261E]">Home (EN)</Link>
       </div>
     </main>
   );

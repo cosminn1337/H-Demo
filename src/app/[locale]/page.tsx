@@ -106,7 +106,7 @@ export default function HomePage() {
               className={`flex flex-col justify-between rounded-2xl border p-6 transition duration-300 hover:-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none ${item.tags.includes("Recomandarea Bucătarului") ? "border-amber-500/45 bg-amber-50/55 shadow-sm" : "border-[#12261E]/15 bg-white"}`}
             >
               <div>
-                {item.tags.includes("Recomandarea Bucătarului") && <span className="inline-flex items-center gap-1.5 rounded-full bg-[#12261E] px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-300"><T ro="Recomandarea bucătarului" en="Chef's recommendation" /></span>}
+                {item.tags.includes("Recomandarea Bucătarului") && <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#12261E] px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-300"><T ro="Recomandarea bucătarului" en="Chef's recommendation" /></span>}
                 <div className="flex items-start justify-between gap-4">
                   <div>
                   <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-700">
@@ -228,8 +228,8 @@ export default function HomePage() {
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#12261E]/75"><T ro="Comandă preparatele preferate prin platformele de livrare partenere sau alege ridicarea comenzii." en="Order your favourites through our delivery partners or choose pickup." /></p>
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a href="https://glovoapp.com/" className="rounded-xl border border-[#12261E]/20 bg-white px-5 py-3 text-xs font-semibold text-[#12261E]"><T ro="Comandă prin Glovo" en="Order with Glovo" /></a>
-            <a href="https://food.bolt.eu/" className="rounded-xl border border-[#12261E]/20 bg-white px-5 py-3 text-xs font-semibold text-[#12261E]"><T ro="Comandă prin Bolt Food" en="Order with Bolt Food" /></a>
+            <a href="https://glovoapp.com/" target="_blank" rel="noopener noreferrer" className="rounded-xl border border-[#12261E]/20 bg-white px-5 py-3 text-xs font-semibold text-[#12261E]"><T ro="Comandă prin Glovo" en="Order with Glovo" /></a>
+            <a href="https://food.bolt.eu/" target="_blank" rel="noopener noreferrer" className="rounded-xl border border-[#12261E]/20 bg-white px-5 py-3 text-xs font-semibold text-[#12261E]"><T ro="Comandă prin Bolt Food" en="Order with Bolt Food" /></a>
           </div>
         </article>
       </section>
