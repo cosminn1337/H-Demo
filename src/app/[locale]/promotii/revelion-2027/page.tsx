@@ -2,11 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
 import { NewYearRequestForm } from "@/components/events/NewYearRequestForm";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Revelion 2027 la Hanu' Berarilor | Uranus și Casa Oprea Soare",
-  description: "Meniu festiv, open bar și program artistic pentru Revelion 2027 la Hanu' Berarilor Uranus și Casa Oprea Soare.",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  return buildPageMetadata(
+    locale,
+    "/promotii/revelion-2027",
+    {
+      title: "Revelion 2027 la Hanu' Berarilor | Uranus și Casa Oprea Soare",
+      description: "Meniu festiv, open bar și program artistic pentru Revelion 2027 la Hanu' Berarilor Uranus și Casa Oprea Soare.",
+    },
+    {
+      title: "New Year's Eve 2027 at Hanu' Berarilor | Uranus & Casa Oprea Soare",
+      description: "Festive menu, open bar and live entertainment for New Year's Eve 2027 at Hanu' Berarilor Uranus and Casa Oprea Soare.",
+    }
+  );
+}
 
 const menu = [
   ["Gustare rece", "Premier Acte · rillettes de rață", "Premier Rôle · parfait de foie gras", "Belle Époque · balotină de curcan", "Cœur de Jardin · dovlecel și feta", "Haute Couture · mousse de păstrăv", "Cœur de Provence · tartă provensală", "Art de Vivre · hummus și avocado", "Belle Saison · pepene și prosciutto"],

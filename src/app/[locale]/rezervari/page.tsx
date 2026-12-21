@@ -6,12 +6,23 @@ import { LOCATIONS, type LocationId } from "@/data/locations";
 import { MENU_ITEMS } from "@/data/menu";
 import { ReservationModal } from "@/components/booking/ReservationModal";
 import { PageHero } from "@/components/ui/PageHero";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Rezervări Online | Hanu' Berarilor",
-  description:
-    "Rezervă o masă în cele 4 locații Hanu' Berarilor (Uranus, Casa Oprea Soare, Casa Elena Lupescu, Palatul Mikes Cluj) cu validare automată a programului.",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  return buildPageMetadata(
+    locale,
+    "/rezervari",
+    {
+      title: "Rezervări Online | Hanu' Berarilor",
+      description: "Rezervă o masă în cele 4 locații Hanu' Berarilor (Uranus, Casa Oprea Soare, Casa Elena Lupescu, Palatul Mikes Cluj) cu validare automată a programului.",
+    },
+    {
+      title: "Online Reservations | Hanu' Berarilor",
+      description: "Book a table at any of the 4 Hanu' Berarilor locations (Uranus, Casa Oprea Soare, Casa Elena Lupescu, Palatul Mikes Cluj) with instant opening-hours validation.",
+    }
+  );
+}
 
 type ReservationsPageProps = {
   searchParams: Promise<{ locatie?: string | string[]; preparate?: string | string[]; data?: string | string[]; ora?: string | string[]; persoane?: string | string[] }>;
